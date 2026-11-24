@@ -1,20 +1,13 @@
-/* Universal FondosEG surface system.
-   One solid card language for marketing, application, auth and documentation. */
+/* Universal FondosEG surface system for application, auth and dialogs.
+   Public pages (landing, info, legal, documentation) take the dashboard's ink
+   cards from marketing-cards.css instead. */
 .app-card,
 .glass,
 .glass-premium,
 .dashboard-card,
 .auth-card-premium,
 .dialog-shell,
-.info-panel,
-.info-note,
-.info-capability-card,
-.legal-layout > aside,
-.legal-document,
-.legal-notice,
-.legal-sources a,
 .onboarding-panel,
-.role-detail-card,
 .demo-dialog,
 .resources-menu {
   border: 1px solid var(--app-card-border) !important;
@@ -28,11 +21,7 @@
 
 .app-card:hover,
 .glass:hover,
-.glass-premium:hover,
-.info-panel:hover,
-.info-note:hover,
-.info-capability-card:hover,
-.legal-sources a:hover {
+.glass-premium:hover {
   border-color: color-mix(in srgb, var(--primary) 34%, var(--app-card-border)) !important;
   box-shadow: var(--app-card-shadow-hover) !important;
 }
@@ -49,7 +38,6 @@
   -webkit-backdrop-filter: none !important;
 }
 
-.landing-nav,
 .dashboard-mobile-header,
 .dashboard-mobile-bottom-bar,
 .dashboard-mobile-user-trigger {
@@ -59,9 +47,6 @@
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-
-.landing-nav { border-radius: var(--app-card-radius); }
-.cta-section { border-radius: var(--app-card-radius); }
 
 /* Form controls outside the shared React primitives. */
 .landing-root :is(input:not([type="checkbox"]):not([type="radio"]), select),

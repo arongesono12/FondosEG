@@ -236,19 +236,26 @@
 @import "./styles/dashboard-responsive.css";
 @import "./styles/cookie-consent.css";
 
-/* Shared Marketing Background */
-.landing-root, .info-page, .legal-page, .auth-public-page, .dashboard-public-page {
+/* Shared Marketing Background — sólo auth. */
+.auth-public-page, .dashboard-public-page {
   background-color: var(--marketing-page-base);
   background-image: var(--marketing-page-background);
   background-attachment: fixed;
   background-repeat: no-repeat;
   background-size: cover;
 }
-.landing-root { --land-bg: var(--marketing-page-base); }
 .dark .dashboard-public-page.main-container {
   background-color: var(--marketing-page-base);
   background-image: var(--marketing-page-background);
 }
 @media (max-width: 1023.98px), (hover: none) and (pointer: coarse) {
-  .landing-root, .info-page, .legal-page, .auth-public-page, .dashboard-public-page { background-attachment: scroll; }
+  .auth-public-page, .dashboard-public-page { background-attachment: scroll; }
+}
+
+/* Landing, información, legales y documentación comparten el fondo liso del
+   dashboard (--background, claro u oscuro según el tema): las tarjetas de
+   tinta son las que dan el contraste, como en el panel. */
+.landing-root, .info-page, .legal-page, .documentation-page {
+  background-color: var(--background);
+  background-image: none;
 }

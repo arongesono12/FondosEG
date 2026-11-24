@@ -1,5 +1,10 @@
 /* =========================================================================
    LANDING — Estilos de páginas de marketing (hero, footer, cards, nav)
+   -------------------------------------------------------------------------
+   La landing habla el mismo idioma visual que el dashboard: fondo liso
+   (--background), tarjetas opacas en tinta (--marketing-ink), navegación en
+   píldora de tinta, un único acento de marca y botones con el degradado del
+   dashboard. Sin textos en degradado.
    ========================================================================= */
 
 /* `overflow-x: clip` en lugar de `overflow: hidden`: sigue recortando el
@@ -16,32 +21,30 @@
    tapados por ella (WCAG 2.2 SC 2.4.11). */
 html:has(.landing-root){scroll-padding-top:112px}
 .dark .landing-root{color-scheme:dark}
-.landing-root::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(color-mix(in srgb,var(--primary) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--primary) 4%,transparent) 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 78%,transparent 100%);pointer-events:none}
 .landing-root>*{position:relative;z-index:1}
 .landing-skip-link{position:absolute;z-index:100;top:10px;left:10px;padding:10px 14px;border-radius:var(--app-control-radius);background:var(--surface);color:var(--foreground);transform:translateY(-150%)}
 .landing-skip-link:focus{transform:none;outline:2px solid var(--ring);outline-offset:2px}
-/* El logotipo es el mismo componente en toda la aplicación, así que aquí no
-   se repinta: esta regla le daba a la landing un rótulo con el texto en el
-   color de la página y sólo la «G» en rosa, mientras en el dashboard salía
-   con el degradado de marca completo. `text-brand-gradient` (globals.css)
-   sólo lo usa ese rótulo, de modo que redefinirlo aquí era redefinir el
-   logotipo. */
 
-/* Navigation */
+/* Navigation — misma composición que la cabecera del dashboard: barra sobre
+   el fondo de la página y enlaces dentro de una píldora de tinta. */
 .landing-header{position:relative;z-index:50;padding:24px 28px 0}
-.landing-header--scrolled{position:sticky;top:0}
-.landing-nav{max-width:1280px;height:76px;margin:auto;padding:0 38px;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--app-card-border);border-radius:18px;background:var(--surface);box-shadow:0 16px 45px rgba(0,0,0,.28)}
-/* Separaciones fluidas: con 42px + 80px fijos el menú no cabía entre 901 y ~1110px. */
-.landing-navlinks{display:flex;gap:clamp(20px,2.6vw,42px);margin-left:clamp(16px,4vw,80px)}
-.landing-navlinks a{display:flex;align-items:center;gap:5px;color:var(--foreground);font-size:12px;font-weight:500}
+/* Fija, la cabecera lleva el fondo de la página (como la del dashboard): sin
+   él, el contenido asomaba por la franja que queda encima de la barra. */
+.landing-header--scrolled{position:sticky;top:0;padding-top:12px;padding-bottom:10px;background:var(--background)}
+.landing-root .landing-nav{max-width:1280px;height:76px;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;border:1px solid transparent !important;border-radius:var(--marketing-card-radius);background:var(--background) !important;box-shadow:none !important;transition:border-color .2s ease,box-shadow .2s ease}
+.landing-root .landing-header--scrolled .landing-nav{border-color:var(--surface-border) !important;box-shadow:0 10px 30px color-mix(in srgb,var(--marketing-ink) 10%,transparent) !important}
+/* Separaciones fluidas: el menú tiene que caber entre 1024 y ~1110px. */
+.landing-navlinks{display:flex;align-items:center;gap:2px;margin-left:clamp(12px,3vw,64px);padding:5px;border-radius:999px;background:var(--marketing-ink)}
+.landing-navlinks>a,.resources-dropdown>button{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 clamp(12px,1.3vw,17px);border-radius:999px;color:var(--marketing-on-ink);font-size:13px;font-weight:500;white-space:nowrap;transition:background-color .18s ease}
+.landing-navlinks>a:hover,.resources-dropdown>button:hover,.resources-dropdown>button[aria-expanded="true"]{background:var(--marketing-ink-tint)}
+.landing-navlinks :is(a,button):focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .landing-actions{display:flex;align-items:center;gap:12px}
-.landing-actions>.btn-secondary{padding:12px 28px}
+.landing-actions>.btn-secondary{padding:12px 24px}
 .resources-dropdown{position:relative;display:flex;align-items:center}
 /* Restaurado de antes del commit 644d1ee: puente invisible sobre los 14px que
    separan «Recursos» de su menú. Sin él, el menú (que se abre al pasar el
    ratón) se cerraba al cruzar ese hueco y no había forma de alcanzarlo. */
 .resources-dropdown::after{content:'';position:absolute;top:100%;left:-10px;width:calc(100% + 20px);height:18px}
-.resources-dropdown>button{display:flex;align-items:center;gap:5px;color:inherit;font-size:13px;font-weight:600}
 .resources-dropdown>button svg{width:13px;height:13px;transition:transform .2s ease}
 .resources-menu{position:absolute;top:calc(100% + 14px);right:0;width:292px;padding:8px;z-index:70}
 .resources-menu a{display:grid;grid-template-columns:38px 1fr 16px;align-items:center;gap:10px;padding:11px;border-radius:13px}
@@ -51,69 +54,95 @@ html:has(.landing-root){scroll-padding-top:112px}
 .resources-menu span{display:grid;gap:2px}
 .resources-menu small{color:var(--muted-foreground);font-size:12px}
 
-/* Buttons */
-.btn-primary,.btn-secondary,.demo-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;border-radius:var(--app-control-radius);font-size:14px;font-weight:700;white-space:nowrap}
-.btn-primary{padding:0 27px;color:white;background:linear-gradient(135deg,#f4439a,#e50060);box-shadow:0 10px 25px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.18)}
+/* Buttons — copia de `.overview-primary-action` y `.overview-icon-button`. */
+.btn-primary,.btn-secondary,.demo-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:var(--app-control-radius);font-size:14px;font-weight:600;white-space:nowrap;transition:transform 160ms cubic-bezier(.23,1,.32,1),filter .18s ease,background-color .18s ease}
+.btn-primary{padding:0 26px;color:#fff;background:var(--marketing-brand);box-shadow:0 5px 14px color-mix(in srgb,var(--primary) 20%,transparent)}
+.btn-primary:hover{filter:brightness(.96)}
+.btn-primary:active:not(:focus-visible),.btn-secondary:active:not(:focus-visible),.demo-button:active:not(:focus-visible){transform:scale(.97)}
 .btn-primary svg,.demo-button svg{width:17px}
-.btn-secondary,.demo-button{padding:0 25px;border:1px solid var(--app-card-border);background:var(--surface);color:var(--foreground);box-shadow:var(--app-card-shadow)}
-.demo-button{border-color:rgba(14,165,233,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.btn-secondary,.demo-button{padding:0 24px;border:1px solid var(--surface-border);background:var(--surface);color:var(--foreground);box-shadow:0 4px 16px var(--glass-border)}
+.btn-secondary:hover,.demo-button:hover{background:var(--accent)}
 .menu-button,.mobile-menu{display:none}
 .menu-button{width:44px;height:44px}
 
 /* Ancho común de las secciones: 1200px como máximo y siempre el margen
-   lateral de --landing-gutter. Sustituye a los rellenos sueltos de 18px que
-   sólo aparecían por debajo de 560px. */
+   lateral de --landing-gutter. */
 .hero-section,.stats-grid,.feature-grid,.trust-grid,.testimonial-grid,.role-grid,.cta-section,.footer-grid,.copyright{width:min(1200px,100% - 2 * var(--landing-gutter,16px));margin-inline:auto}
 
-/* Hero */
-.hero-section{position:relative;max-width:1200px;min-height:570px;margin:auto;padding:42px 0 12px;display:grid;grid-template-columns:38% 62%;align-items:center;gap:24px}
+/* Hero — titular sólido, sin degradado: tipografía y contraste hacen el trabajo. */
+.hero-section{position:relative;max-width:1200px;min-height:570px;margin:auto;padding:42px 0 12px;display:grid;grid-template-columns:40% 60%;align-items:center;gap:24px}
 .hero-copy{position:relative;z-index:2}
-.hero-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid color-mix(in srgb,var(--chart-2) 60%,transparent);border-radius:999px;background:var(--surface);color:var(--foreground);box-shadow:none;font-size:11px;letter-spacing:.02em}
-.hero-copy h1{margin-top:24px;font-size:clamp(46px,4vw,58px);line-height:1.08;letter-spacing:-.045em;font-weight:700}
-.hero-copy h1 span,.section-heading h2 span,.cta-section h2 span{background:linear-gradient(90deg,#159cff 0%,#ec4899 56%,#f43f5e 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
-.hero-copy>p{max-width:470px;margin-top:22px;color:var(--land-soft);font-size:13px;line-height:1.8}
-.hero-buttons{display:flex;gap:18px;margin-top:30px}
-.hero-checks{display:flex;gap:18px;margin-top:24px;color:var(--land-soft);font-size:12px}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--surface-border);border-radius:999px;background:var(--surface);color:var(--foreground);font-size:12px;font-weight:500;letter-spacing:.01em}
+.hero-pill>i{width:7px;height:7px;border-radius:50%;background:var(--state-success);box-shadow:0 0 0 3px color-mix(in srgb,var(--state-success) 20%,transparent)}
+.hero-copy h1{margin-top:24px;color:var(--foreground);font-size:clamp(44px,4vw,58px);line-height:1.08;letter-spacing:-.04em;font-weight:600}
+.hero-copy>p{max-width:470px;margin-top:22px;color:var(--muted-foreground);font-size:15px;line-height:1.75}
+.hero-buttons{display:flex;gap:14px;margin-top:30px}
+.hero-checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:24px;color:var(--muted-foreground);font-size:12px}
+.hero-checks span,.cta-actions>p span{display:inline-flex;align-items:center;gap:6px}
+.hero-checks svg,.cta-actions>p svg{width:15px;height:15px;color:var(--state-success)}
 .hero-visual{position:relative;overflow:visible;border-radius:24px}
+.hero-mockup{position:relative;z-index:2}
 .hero-visual img{position:relative;z-index:2;display:block;width:100%;height:auto}
-.hero-glow{display:none}
-.orbit{position:absolute;z-index:1;border:1px solid rgba(0,153,255,.28);border-radius:50%;pointer-events:none}
-.orbit-a{width:84%;aspect-ratio:2.2;right:-7%;top:27%;transform:rotate(-9deg);color:#0099ff}
-.orbit-b{width:78%;aspect-ratio:2.2;right:-10%;top:34%;transform:rotate(8deg);border-color:rgba(236,0,111,.42);color:#ec006f}
+.orbit{position:absolute;z-index:1;border:1px solid color-mix(in srgb,var(--foreground) 14%,transparent);border-radius:50%;pointer-events:none}
+.orbit-a{width:84%;aspect-ratio:2.2;right:-7%;top:27%}
+.orbit-b{width:78%;aspect-ratio:2.2;right:-10%;top:34%;border-color:color-mix(in srgb,var(--primary) 34%,transparent)}
 
 /* Stats, Features, Trust */
 .stats-grid,.feature-grid,.trust-grid,.testimonial-grid{display:grid;gap:14px;max-width:1200px;margin:auto;padding:0}
 .stats-grid,.feature-grid,.trust-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .testimonial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .stats-grid>* ,.feature-grid>* ,.trust-grid>* ,.testimonial-grid>*{min-width:0;height:100%}
-.landing-section{padding:74px 0 0}
-.roles-section{padding-top:78px}
-.section-heading{text-align:center;margin-bottom:26px}
-.section-heading>p{color:#7f8ba3;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
-.section-heading h2{margin:10px 0;font-size:clamp(27px,2.6vw,36px);line-height:1.12;letter-spacing:-.035em;font-weight:650}
+.landing-section{padding:84px 0 0}
+.roles-section{padding-top:84px}
+/* El antetítulo y el título van envueltos en sus StaggerItem. */
+.section-heading{text-align:center;margin-bottom:30px}
+.section-heading p{color:var(--muted-foreground);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.section-heading h2{margin:10px 0;color:var(--foreground);font-size:clamp(27px,2.6vw,36px);line-height:1.12;letter-spacing:-.035em;font-weight:600}
 
 /* Roles */
 .role-grid{display:grid;gap:14px;max-width:1200px;margin:auto;padding:0}
 .role-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .role-detail{max-width:1280px;margin:auto;padding:96px 30px 30px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);align-items:center;gap:72px}
-.role-detail h1{max-width:720px;margin-top:20px;font-size:clamp(42px,5vw,68px);line-height:1.03;letter-spacing:-.045em}
-.role-detail>div>p{max-width:680px;margin-top:18px;color:var(--land-soft);font-size:15px;line-height:1.8}
+.role-detail h1{max-width:720px;margin-top:20px;font-size:clamp(42px,5vw,64px);line-height:1.05;letter-spacing:-.04em;font-weight:600}
+.role-detail>div>p{max-width:680px;margin-top:18px;color:var(--muted-foreground);font-size:15px;line-height:1.8}
 .role-detail-card{padding:30px}
-.role-detail-card h2{margin:0 0 20px;font-size:28px}
-.role-detail-card p{padding:12px 0;border-top:1px solid var(--app-card-border);color:var(--muted-foreground);font-size:13px}
+.role-detail-card h2{margin:0 0 18px;font-size:26px;font-weight:600}
+.role-detail-card p{display:flex;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--marketing-card-border);color:var(--muted-foreground);font-size:13px}
+.role-detail-card p svg{width:17px;height:17px;flex:none;color:var(--state-success)}
 
-/* CTA */
-.cta-section{max-width:1200px;margin:40px auto 0;padding:30px 58px;display:grid;grid-template-columns:.85fr 1.15fr;gap:40px;align-items:center;border:1px solid color-mix(in srgb,var(--primary) 55%,var(--app-card-border));border-radius:20px;background:linear-gradient(115deg,color-mix(in srgb,var(--chart-2) 9%,var(--surface)) 0%,var(--surface) 46%,color-mix(in srgb,var(--primary) 11%,var(--surface)) 100%);box-shadow:var(--app-card-shadow)}
-.dark .cta-section{background:linear-gradient(115deg,#0a1d52 0%,#070d22 46%,#310726 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.cta-section h2{font-size:30px;font-weight:650}
-.cta-section>div>p{margin-top:9px;color:var(--land-soft);font-size:13px;line-height:1.7}
+/* CTA — bandeja de tinta como la de operaciones del dashboard. */
+.cta-section{max-width:1200px;margin:84px auto 0;padding:34px 52px;display:grid;grid-template-columns:.85fr 1.15fr;gap:40px;align-items:center}
+.cta-section h2{color:var(--marketing-on-ink);font-size:30px;font-weight:600;letter-spacing:-.03em}
+.cta-section h2 span{color:var(--marketing-ink-accent)}
+.cta-section>div>p{margin-top:9px;color:var(--marketing-ink-muted);font-size:13px;line-height:1.7}
 .cta-actions{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
-.cta-section>.cta-actions>p{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:0;color:var(--land-soft);font-size:12px}
-.cta-actions>p span{display:flex;align-items:center;gap:5px}
+.cta-section>.cta-actions>p{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:0;color:var(--marketing-ink-muted);font-size:12px}
 @media(max-width:560px){.cta-actions{align-items:stretch}.cta-actions>p{flex-direction:column;gap:6px}}
 
-/* El menú se pliega por debajo de 1024px (antes a 900px, y entre 901 y
-   ~1110px los enlaces y los dos botones no cabían en la barra). */
-@media(max-width:1023.98px){.landing-navlinks,.landing-actions>.btn-secondary,.landing-actions>.btn-primary{display:none}.menu-button{display:grid;place-items:center;background:none}.mobile-menu{display:grid;gap:16px;padding:20px 30px;margin:8px auto 0;max-width:calc(100% - 20px);border:1px solid var(--app-card-border);border-radius:var(--app-card-radius);background:var(--surface);box-shadow:var(--app-card-shadow)}.mobile-menu :is(a,button){min-height:44px;display:flex;align-items:center}.mobile-menu button{justify-content:space-between}.mobile-menu svg{width:16px}.mobile-submenu-link{padding-left:14px;color:var(--muted-foreground)}}
+/* El menú se pliega por debajo de 1024px. */
+@media(max-width:1023.98px){.landing-navlinks,.landing-actions>.btn-secondary,.landing-actions>.btn-primary{display:none}.menu-button{display:grid;place-items:center;background:none}.mobile-menu{display:grid;gap:16px;padding:20px 30px;margin:8px auto 0;max-width:calc(100% - 20px);border:1px solid var(--marketing-card-border);border-radius:var(--marketing-card-radius);background:var(--marketing-ink);color:var(--marketing-on-ink)}.mobile-menu :is(a,button){min-height:44px;display:flex;align-items:center}.mobile-menu button{justify-content:space-between}.mobile-menu svg{width:16px}.mobile-submenu-link{padding-left:14px;color:var(--marketing-ink-muted)}}
 @media(max-width:900px){.hero-section{grid-template-columns:1fr;padding-top:50px;text-align:center}.hero-copy>p{margin-left:auto;margin-right:auto;max-width:620px}.hero-pill{margin:auto}.hero-buttons,.hero-checks{justify-content:center}.hero-visual{margin:30px -80px 0}.stats-grid,.feature-grid,.trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.role-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:repeat(3,1fr)}.cta-section{padding:28px;grid-template-columns:1fr;gap:22px}.role-detail{grid-template-columns:1fr;gap:30px}}
-@media(max-width:560px){.landing-header{padding:10px}.landing-nav{height:62px;padding:0 15px}.hero-copy h1,.role-detail h1{font-size:40px}.hero-section{min-height:auto;padding:38px 0 10px}.hero-copy>p{font-size:13px}.hero-buttons{flex-direction:column}.hero-checks{gap:9px;flex-wrap:wrap}.hero-visual{margin:25px -44px 0}.stats-grid,.feature-grid,.trust-grid,.testimonial-grid{grid-template-columns:1fr}.landing-section{padding-top:76px}.stat-card{min-height:105px}.section-heading{padding:0 22px}.section-heading h2{font-size:27px}.feature-card{min-height:250px}.cta-section{padding:25px 20px}.cta-section h2{font-size:26px}.cta-section form>div{display:grid;grid-template-columns:1fr;gap:8px}.cta-section input,.cta-section button{border-radius:var(--app-control-radius)}.cta-section form>p{flex-direction:column;gap:6px}.footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}.role-detail{padding:65px 20px 10px}}
+@media(max-width:560px){.landing-header{padding:10px}.landing-root .landing-nav{height:62px;padding:0 12px}.hero-copy h1,.role-detail h1{font-size:40px}.hero-section{min-height:auto;padding:38px 0 10px}.hero-copy>p{font-size:14px}.hero-buttons{flex-direction:column}.hero-checks{gap:9px;flex-wrap:wrap}.hero-visual{margin:25px -44px 0}.stats-grid,.feature-grid,.trust-grid,.testimonial-grid{grid-template-columns:1fr}.landing-section{padding-top:72px}.stat-card{min-height:105px}.section-heading{padding:0 22px}.section-heading h2{font-size:27px}.feature-card{min-height:250px}.cta-section{padding:25px 20px;margin-top:72px}.cta-section h2{font-size:26px}.footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}.role-detail{padding:65px 20px 10px}}
+
+/* =========================================================================
+   ENTRADA DE LA PRIMERA PANTALLA (todas las páginas públicas)
+   -------------------------------------------------------------------------
+   Lo que ya está a la vista al cargar (cabecera y héroe) entra con CSS y no
+   con Framer: corre desde el primer pintado y no depende de la hidratación,
+   así que el contenido nunca espera a JavaScript. Lo que está por debajo del
+   pliegue lo revela Framer Motion (motion-elements.tsx). `backwards` aplica
+   el fotograma inicial durante el retardo y no retiene ningún transform al
+   terminar. El retardo de cada pieza llega por --enter-delay.
+   ========================================================================= */
+@keyframes public-enter-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes public-enter-float { from { transform: translateY(28px) scale(.97); } }
+.public-enter { animation: public-enter-rise .7s cubic-bezier(.23, 1, .32, 1) var(--enter-delay, 0ms) backwards; }
+/* La maqueta del héroe sólo se desplaza: sin fundido, no retrasa el LCP. */
+.public-enter--visual { animation-name: public-enter-float; animation-duration: .9s; }
+@media (prefers-reduced-motion: reduce) { .public-enter { animation: none; } }
+
+/* Al imprimir, los bloques que Framer aún no reveló salen visibles. */
+@media print {
+  [data-reveal],
+  [data-reveal] [style*="opacity"] { opacity: 1 !important; transform: none !important; }
+}

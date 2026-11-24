@@ -1,51 +1,45 @@
-/* API documentation keeps the dedicated dark canvas from the visual spec. */
+/* =========================================================================
+   DOCUMENTACIÓN API — mismo lenguaje que el dashboard
+   -------------------------------------------------------------------------
+   La página sigue el tema (claro u oscuro) con el fondo liso del panel y
+   todos sus bloques son tarjetas de tinta (`.public-card`, `.public-inset`,
+   marketing-cards.css). Antes forzaba un lienzo oscuro propio.
+   ========================================================================= */
 .documentation-page {
-  --background: hsl(224 71% 4%);
-  --foreground: hsl(210 20% 98%);
-  --surface: hsl(217 60% 9%);
-  --surface-2: hsl(222 60% 6%);
-  --surface-fg: hsl(210 20% 98%);
-  --card: var(--surface);
-  --card-foreground: var(--surface-fg);
-  --muted: hsl(222.2 47.4% 11.2%);
-  --muted-foreground: hsl(215 20% 65%);
-  --border: hsl(217.2 32.6% 17.5% / .55);
-  --app-card-bg: hsl(217 60% 9%);
-  --app-card-border: hsl(215 20% 40% / .28);
-  --app-card-shadow: 0 10px 30px rgba(0, 0, 0, .18);
-  color-scheme: dark;
-  color: #f8fafc;
-  background: #020817;
+  color-scheme: light;
+  color: var(--foreground);
+  /* `clip` y no `hidden`: `hidden` convierte la página en contenedor de
+     desplazamiento y la cabecera y el índice dejaban de ser `sticky`. */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
-.documentation-page .text-foreground,
-.documentation-page h1,
-.documentation-page h2,
-.documentation-page h3 {
-  color: #f8fafc;
-}
-
-.documentation-page .text-muted-foreground {
-  color: #94a3b8;
-}
+.dark .documentation-page { color-scheme: dark; }
 
 .documentation-shell,
 .documentation-layout {
-  background: #020817;
+  background: var(--background);
 }
 
 .documentation-header {
-  box-shadow: none;
+  border-bottom: 1px solid var(--surface-border);
+  background: var(--background);
 }
 
-/* El control de tema es el interruptor compartido (theme-switch.css): aquí
-   se ocultaba su icono y se dibujaba una luna a mano con un `box-shadow`,
-   que era otra forma distinta del mismo control. */
+/* `.btn-primary` y `.hero-pill` (landing.css) fijan `display`; en móvil se ocultan. */
+.documentation-header :is(.documentation-cta, .documentation-status) { display: none; }
+.documentation-header .documentation-cta { min-height: 44px; }
+@media (min-width: 640px) {
+  .documentation-header :is(.documentation-cta, .documentation-status) { display: inline-flex; }
+}
+
+/* El control de tema es el interruptor compartido (theme-switch.css). */
 
 .documentation-sidebar {
+  border-right: 1px solid var(--surface-border);
+  background: var(--background);
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, .2) transparent;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 20%, transparent) transparent;
 }
 
 .documentation-sidebar::-webkit-scrollbar {
@@ -59,19 +53,92 @@ html:has(.documentation-page) {
   scroll-padding-top: 80px;
 }
 
-.documentation-hero-grid-pattern {
-  background-image:
-    linear-gradient(rgba(148, 163, 184, .035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, .035) 1px, transparent 1px);
-  background-size: 32px 32px;
+.documentation-hero {
+  border-bottom: 1px solid var(--surface-border);
 }
 
-.documentation-hero-aura {
-  background:
-    radial-gradient(circle at 69% 13%, rgba(236, 72, 153, .23), transparent 35%),
-    radial-gradient(circle at 87% 51%, rgba(168, 85, 247, .13), transparent 30%),
-    linear-gradient(270deg, rgba(88, 28, 135, .08), transparent 72%);
+.documentation-hero-grid-pattern {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to bottom, #000 0, transparent 85%);
 }
+
+.documentation-hero-copy h1 {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* Etiquetas de capacidades: píldoras de tinta como los chips del dashboard. */
+.documentation-chip {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid #ffffff25;
+  border-radius: var(--app-control-radius);
+  background: var(--marketing-ink);
+  color: var(--marketing-on-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.documentation-chip svg {
+  width: 16px;
+  height: 16px;
+  color: var(--marketing-ink-accent);
+}
+
+/* Separación entre secciones de contenido. */
+.documentation-sections > * + * {
+  border-top: 1px solid var(--surface-border);
+}
+
+/* Selector de lenguaje: la bandeja de pestañas de operaciones del dashboard. */
+.documentation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 5px;
+  border-radius: 20px;
+  background: var(--marketing-ink);
+}
+
+.documentation-tab {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 14px;
+  color: var(--marketing-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.documentation-tab:hover { color: var(--marketing-on-ink); background: var(--marketing-ink-tint); }
+.documentation-tab[aria-pressed="true"] {
+  background: var(--marketing-brand);
+  color: #fff;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.documentation-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Método HTTP: lectura en tinte, escritura con el acento de marca. */
+.documentation-method {
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--marketing-ink-tint);
+  color: var(--marketing-on-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.documentation-method.is-write { background: var(--marketing-brand); color: #fff; }
+
+.documentation-accent { color: var(--marketing-ink-accent); }
 
 .documentation-hero-copy {
   padding-top: 56px;
@@ -205,7 +272,7 @@ html:has(.documentation-page) {
     max-height: calc(100dvh - 68px);
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-bottom: 1px solid rgba(255, 255, 255, .1);
+    border-bottom: 1px solid var(--surface-border);
   }
 
   /* Velo bajo el menú móvil: cierra al tocar fuera. Misma capa que la barra

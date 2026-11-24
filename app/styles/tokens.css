@@ -206,20 +206,24 @@
   --auth-ring: rgba(244, 114, 182, .55);
 }
 
-/* --- Marketing card tokens --- */
+/* --- Marketing card tokens ---
+   Las páginas públicas (landing, info, legal y documentación) usan las
+   mismas tarjetas que el dashboard: tinta opaca #0f172a, borde blanco
+   translúcido, 26px de radio y sin sombra, en tema claro y oscuro. Los
+   valores replican los de `.dashboard-public-page` (dashboard-system.css). */
 :root {
-  --marketing-card-radius: var(--app-card-radius);
-  --marketing-card-border: var(--app-card-border);
-  --marketing-card-bg: var(--app-card-bg);
-  --marketing-card-shadow: var(--app-card-shadow);
-  --marketing-card-shadow-hover: var(--app-card-shadow-hover);
-}
-
-.dark {
-  --marketing-card-border: var(--app-card-border);
-  --marketing-card-bg: var(--app-card-bg);
-  --marketing-card-shadow: var(--app-card-shadow);
-  --marketing-card-shadow-hover: var(--app-card-shadow-hover);
+  --marketing-ink: #0f172a;
+  --marketing-on-ink: #f8fafc;
+  --marketing-ink-muted: #ffffffcb;
+  --marketing-ink-tint: #ffffff17;
+  --marketing-ink-inset: color-mix(in srgb, #0f172a 91%, white);
+  --marketing-ink-accent: color-mix(in srgb, var(--primary) 55%, white);
+  --marketing-brand: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+  --marketing-card-radius: 26px;
+  --marketing-card-border: #ffffff25;
+  --marketing-card-border-hover: color-mix(in srgb, var(--primary) 34%, #ffffff25);
+  --marketing-card-bg: var(--marketing-ink);
+  --marketing-card-shadow: none;
 }
 
 /* --- Marketing page background --- */
@@ -239,19 +243,4 @@
     radial-gradient(circle at 94% 22%, rgba(246, 0, 112, .19), transparent 22%),
     radial-gradient(circle at 8% 58%, rgba(23, 104, 255, .08), transparent 25%),
     linear-gradient(180deg, #020611 0%, #030918 52%, #020611 100%);
-}
-
-/* --- Landing tokens --- */
-:root {
-  --land-bg: #fdf7fa;
-  --land-panel: rgba(255, 255, 255, .78);
-  --land-line: rgba(190, 24, 93, .14);
-  --land-soft: #5d6679;
-}
-
-.dark {
-  --land-bg: #020611;
-  --land-panel: #07101f;
-  --land-line: rgba(105, 126, 164, .28);
-  --land-soft: #9aa7bd;
 }

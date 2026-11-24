@@ -1,0 +1,304 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e3]:
+    - banner [ref=f1e4]:
+      - generic [ref=f1e5]:
+        - generic [ref=f1e6]:
+          - link "FondosEG inicio" [ref=f1e7] [cursor=pointer]:
+            - /url: /
+            - generic [ref=f1e8]:
+              - img "FondosEG" [ref=f1e11]
+              - generic [ref=f1e12]: FondosEG
+          - generic [ref=f1e14]: Documentación API
+        - generic [ref=f1e15]:
+          - generic [ref=f1e16]: API v1 – Operativa
+          - switch "Modo oscuro" [ref=f1e473] [cursor=pointer]
+          - link "Obtener credenciales" [ref=f1e22] [cursor=pointer]:
+            - /url: /developers-portal
+    - generic [ref=f1e25]:
+      - complementary [ref=f1e26]:
+        - paragraph [ref=f1e27]: Guía de integración
+        - navigation [ref=f1e28]:
+          - link "Introducción" [ref=f1e29] [cursor=pointer]:
+            - /url: "#introduccion"
+          - link "Inicio rápido" [ref=f1e32] [cursor=pointer]:
+            - /url: "#inicio-rapido"
+          - link "Autenticación" [ref=f1e35] [cursor=pointer]:
+            - /url: "#autenticacion"
+          - link "Ejemplos" [ref=f1e38] [cursor=pointer]:
+            - /url: "#ejemplos"
+          - link "Endpoints" [ref=f1e41] [cursor=pointer]:
+            - /url: "#endpoints"
+          - link "Webhooks" [ref=f1e44] [cursor=pointer]:
+            - /url: "#webhooks"
+          - link "Errores y reintentos" [ref=f1e47] [cursor=pointer]:
+            - /url: "#errores"
+          - link "Paso a producción" [ref=f1e50] [cursor=pointer]:
+            - /url: "#produccion"
+        - generic [ref=f1e53]:
+          - paragraph [ref=f1e58]: Referencia completa
+          - paragraph [ref=f1e59]: Especificación OpenAPI 3.1 lista para Postman, Insomnia o generación de clientes.
+          - link "Abrir OpenAPI" [ref=f1e60] [cursor=pointer]:
+            - /url: /api/docs/openapi.json
+      - main [ref=f1e64]:
+        - generic [ref=f1e66]:
+          - generic [ref=f1e67]:
+            - generic [ref=f1e68]: FondosEG API v1
+            - heading "Integra pagos y transferencias con una API clara y segura." [level=1] [ref=f1e70]
+            - paragraph [ref=f1e71]: Conecta tu backend con FondosEG para consultar saldos, mover dinero, gestionar alquileres y recibir eventos en tiempo real. Empieza en pruebas y pasa a producción sin cambiar tu implementación.
+            - generic [ref=f1e72]:
+              - link "Empezar a integrar" [ref=f1e73] [cursor=pointer]:
+                - /url: "#inicio-rapido"
+              - link "Ver OpenAPI" [ref=f1e76] [cursor=pointer]:
+                - /url: /api/docs/openapi.json
+            - generic [ref=f1e80]:
+              - generic [ref=f1e81]: REST + JSON
+              - generic [ref=f1e85]: Sandbox
+              - generic [ref=f1e91]: Webhook
+              - generic [ref=f1e99]: HMAC
+              - generic [ref=f1e103]: SDK Ready
+              - generic [ref=f1e107]: API Keys
+          - generic [ref=f1e112]:
+            - generic [ref=f1e113]:
+              - generic [ref=f1e114]:
+                - generic [ref=f1e115]:
+                  - generic [ref=f1e116]: cURL
+                  - generic [ref=f1e118]: POST
+                  - code [ref=f1e119]: /v1/transfers
+                - button "Copy" [ref=f1e120]
+              - code [ref=f1e125]: "curl -X POST https://api.fondoseg.com/v1/transfers \\ -H \"Authorization: Bearer {API_KEY}\" \\ -H \"Content-Type: application/json\" \\ -H \"Idempotency-Key: 8f6e5b3c-2d4a-4c9e-9b91-1f2a3b4c5d6e\" \\ -d '{ \"amount\": 15000.50, \"currency\": \"XAF\", \"from_account_id\": \"acc_1234567890\", \"to_account_id\": \"acc_9876543210\", \"description\": \"Pago de alquiler - Mayo 2024\" }'"
+            - generic [ref=f1e126]:
+              - generic [ref=f1e127]:
+                - generic [ref=f1e128]: 200 OK
+                - generic [ref=f1e130]: JSON
+              - code [ref=f1e134]: "{ \"id\": \"trf_01J2X7H8Y9ZC3D4E5F6G7H8I9J\", \"status\": \"completed\", \"amount\": 15000.50, \"currency\": \"XAF\", \"created_at\": \"2024-05-20T14:33:21Z\", \"reference\": \"ALQ-MAYO-2024-001\" }"
+            - generic [ref=f1e135]:
+              - generic [ref=f1e136]:
+                - paragraph [ref=f1e137]: Webhook
+                - paragraph [ref=f1e139]: transfer.completed
+              - code [ref=f1e141]: "{ \"event\": \"transfer.completed\", \"data\": { \"id\": \"trf_01J2X7H8Y9ZC3D4E5F6G7H8I9J\", \"status\": \"completed\", \"amount\": 15000.50 } }"
+              - generic [ref=f1e142]:
+                - generic [ref=f1e143]: 2024-05-20T14:33:21Z
+                - generic [ref=f1e144]: Entregado ✓
+          - generic [ref=f1e145]:
+            - generic [ref=f1e146]:
+              - paragraph [ref=f1e150]: REST + JSON
+              - paragraph [ref=f1e151]: Interfaz estándar y predecible
+            - generic [ref=f1e152]:
+              - paragraph [ref=f1e156]: Entorno test
+              - paragraph [ref=f1e157]: Prueba sin mover dinero real
+            - generic [ref=f1e158]:
+              - paragraph [ref=f1e162]: Webhooks HMAC
+              - paragraph [ref=f1e163]: Eventos verificados y deduplicables
+        - generic [ref=f1e164]:
+          - generic [ref=f1e165]:
+            - generic [ref=f1e166]:
+              - paragraph [ref=f1e167]: Inicio rápido
+              - heading "Tu primera petición en cuatro pasos" [level=2] [ref=f1e168]
+              - paragraph [ref=f1e169]: La ruta recomendada separa credenciales, servidor y entornos desde el primer día.
+            - generic [ref=f1e170]:
+              - generic [ref=f1e171]:
+                - generic [ref=f1e172]: "01"
+                - heading "Crea una credencial" [level=3] [ref=f1e178]
+                - paragraph [ref=f1e179]: Regístrate en el portal y genera una clave en el entorno test con los permisos mínimos necesarios.
+              - generic [ref=f1e180]:
+                - generic [ref=f1e181]: "02"
+                - heading "Guarda el secreto" [level=3] [ref=f1e187]
+                - paragraph [ref=f1e188]: Conserva API key y secret en variables del servidor. El secret solo se muestra una vez.
+              - generic [ref=f1e189]:
+                - generic [ref=f1e190]: "03"
+                - heading "Llama desde tu backend" [level=3] [ref=f1e196]
+                - paragraph [ref=f1e197]: Envía los headers de autenticación desde una función o API propia, nunca desde el navegador.
+              - generic [ref=f1e198]:
+                - generic [ref=f1e199]: "04"
+                - heading "Valida y despliega" [level=3] [ref=f1e209]
+                - paragraph [ref=f1e210]: Prueba idempotencia, errores y webhooks antes de solicitar credenciales de producción.
+          - generic [ref=f1e211]:
+            - generic [ref=f1e212]:
+              - paragraph [ref=f1e213]: Autenticación
+              - heading "Credenciales solo en el servidor" [level=2] [ref=f1e214]
+              - paragraph [ref=f1e215]: Cada request usa una API key identificable y un secret privado. Asigna una credencial distinta a cada aplicación y entorno.
+            - generic [ref=f1e216]:
+              - generic [ref=f1e217]:
+                - generic [ref=f1e218]:
+                  - code [ref=f1e219]: x-api-key
+                  - paragraph [ref=f1e220]: Identifica la aplicación y sus permisos.
+                - generic [ref=f1e221]:
+                  - code [ref=f1e222]: x-api-secret
+                  - paragraph [ref=f1e223]: Autentica la petición. Nunca debe llegar al cliente.
+                - generic [ref=f1e224]:
+                  - code [ref=f1e225]: idempotency-key
+                  - paragraph [ref=f1e226]: UUID único para cada POST que mueve dinero.
+                - generic [ref=f1e227]:
+                  - code [ref=f1e228]: content-type
+                  - paragraph [ref=f1e229]: Usa application/json cuando envíes un body.
+              - generic [ref=f1e230]:
+                - generic [ref=f1e231]:
+                  - generic [ref=f1e232]: .env
+                  - button "Copiar" [ref=f1e237]
+                - code [ref=f1e242]: FONDOSEG_API_KEY=sk_test_•••••••• FONDOSEG_API_SECRET=secret_•••••••• FONDOSEG_BASE_URL=https://fondoseg.com
+            - generic [ref=f1e243]:
+              - strong [ref=f1e244]: "Importante:"
+              - text: no incluyas las credenciales en React, Flutter, aplicaciones móviles, repositorios, analytics o logs. Tu app llama a tu backend y tu backend llama a FondosEG.
+          - generic [ref=f1e245]:
+            - generic [ref=f1e246]:
+              - paragraph [ref=f1e247]: Ejemplos
+              - heading "Consulta un saldo en minutos" [level=2] [ref=f1e248]
+              - paragraph [ref=f1e249]:
+                - text: La respuesta mantiene la misma estructura en pruebas y producción; el entorno test añade
+                - code [ref=f1e250]: "sandbox: true"
+                - text: .
+            - group "Lenguaje del ejemplo" [ref=f1e251]:
+              - button "cURL" [ref=f1e252]
+              - button "TypeScript" [pressed] [ref=f1e253]
+              - button "JavaScript" [ref=f1e254]
+              - button "Python" [ref=f1e255]
+              - button "PHP" [ref=f1e256]
+              - button "Java" [ref=f1e257]
+              - button "C#" [ref=f1e258]
+              - button "Go" [ref=f1e259]
+              - button "Kotlin" [ref=f1e260]
+              - button "Swift" [ref=f1e261]
+              - button "Dart" [ref=f1e262]
+              - button "Ruby" [ref=f1e263]
+              - button "Rust" [ref=f1e264]
+            - generic [ref=f1e265]:
+              - generic [ref=f1e266]:
+                - generic [ref=f1e267]: server.ts
+                - button "Copiar" [ref=f1e272]
+              - code [ref=f1e277]: "const response = await fetch( 'https://fondoseg.com/api/v1/external/balance', { headers: { accept: 'application/json', 'x-api-key': process.env.FONDOSEG_API_KEY, 'x-api-secret': process.env.FONDOSEG_API_SECRET, }, } ); const result = await response.json(); if (!response.ok) throw new Error(result.error.message); console.log(result.data.balance);"
+            - heading "Crear una transferencia idempotente" [level=3] [ref=f1e278]
+            - paragraph [ref=f1e279]:
+              - text: Si la red falla, reintenta con la misma
+              - code [ref=f1e280]: idempotency-key
+              - text: . FondosEG devolverá el resultado original sin duplicar el movimiento.
+            - generic [ref=f1e281]:
+              - generic [ref=f1e282]:
+                - generic [ref=f1e283]: transfer.ts
+                - button "Copiar" [ref=f1e288]
+              - code [ref=f1e293]: "const response = await fetch( 'https://fondoseg.com/api/v1/external/transfer', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': process.env.FONDOSEG_API_KEY, 'x-api-secret': process.env.FONDOSEG_API_SECRET, 'idempotency-key': crypto.randomUUID(), }, body: JSON.stringify({ sender_name: 'Cliente origen', sender_phone: '+240222000000', receiver_name: 'Cliente destino', receiver_phone: '+240222111111', destination_city: 'Malabo', amount: 25000, currency: 'XAF', }), } );"
+          - generic [ref=f1e294]:
+            - generic [ref=f1e295]:
+              - paragraph [ref=f1e296]: Referencia
+              - heading "Endpoints disponibles" [level=2] [ref=f1e297]
+              - paragraph [ref=f1e298]:
+                - text: Todos los endpoints públicos están versionados bajo
+                - code [ref=f1e299]: /api/v1/external
+                - text: .
+            - generic [ref=f1e300]:
+              - generic [ref=f1e301]:
+                - generic [ref=f1e302]: GET
+                - code [ref=f1e303]: /api/v1/external/balance
+                - generic [ref=f1e304]: balance
+                - paragraph [ref=f1e305]: Consulta el saldo disponible para la credencial.
+              - generic [ref=f1e306]:
+                - generic [ref=f1e307]: GET
+                - code [ref=f1e308]: /api/v1/external/history
+                - generic [ref=f1e309]: history
+                - paragraph [ref=f1e310]: Lista operaciones con paginación y filtros.
+              - generic [ref=f1e311]:
+                - generic [ref=f1e312]: POST
+                - code [ref=f1e313]: /api/v1/external/transfer
+                - generic [ref=f1e314]: transfer
+                - paragraph [ref=f1e315]: Crea una transferencia operada por un gestor.
+              - generic [ref=f1e316]:
+                - generic [ref=f1e317]: POST
+                - code [ref=f1e318]: /api/v1/external/wallet-transfer
+                - generic [ref=f1e319]: transfer
+                - paragraph [ref=f1e320]: Mueve saldo entre clientes FondosEG.
+              - generic [ref=f1e321]:
+                - generic [ref=f1e322]: GET
+                - code [ref=f1e323]: /api/v1/external/properties
+                - generic [ref=f1e324]: properties
+                - paragraph [ref=f1e325]: Consulta las propiedades visibles.
+              - generic [ref=f1e326]:
+                - generic [ref=f1e327]: GET
+                - code [ref=f1e328]: /api/v1/external/rentals
+                - generic [ref=f1e329]: properties
+                - paragraph [ref=f1e330]: Consulta contratos de alquiler.
+              - generic [ref=f1e331]:
+                - generic [ref=f1e332]: GET · POST
+                - code [ref=f1e333]: /api/v1/external/rental-payments
+                - generic [ref=f1e334]: payments
+                - paragraph [ref=f1e335]: Consulta o inicia pagos de alquiler.
+          - generic [ref=f1e336]:
+            - generic [ref=f1e337]:
+              - paragraph [ref=f1e338]: Eventos
+              - heading "Webhooks firmados, estados al instante" [level=2] [ref=f1e339]
+              - paragraph [ref=f1e340]: Configura una URL HTTPS desde tu consola. Verifica la firma sobre el body sin modificar antes de procesar cualquier evento.
+            - generic [ref=f1e341]:
+              - generic [ref=f1e342]:
+                - code [ref=f1e351]: transfer.created
+                - code [ref=f1e360]: transfer.paid_out
+                - code [ref=f1e369]: wallet_transfer.confirmed
+                - code [ref=f1e378]: rental_payment.updated
+              - generic [ref=f1e379]:
+                - generic [ref=f1e380]:
+                  - generic [ref=f1e381]: webhook.ts
+                  - button "Copiar" [ref=f1e386]
+                - code [ref=f1e391]: "const rawBody = await request.text(); const timestamp = request.headers.get( 'x-fondoseg-webhook-timestamp' ); const signature = request.headers.get( 'x-fondoseg-webhook-signature' ); // HMAC SHA-256 de `${timestamp}.${rawBody}` // con FONDOSEG_WEBHOOK_SECRET. // Compara firmas en tiempo constante y deduplica // por X-FondosEG-Webhook-Id."
+          - generic [ref=f1e392]:
+            - generic [ref=f1e393]:
+              - paragraph [ref=f1e394]: Resiliencia
+              - heading "Errores predecibles y trazables" [level=2] [ref=f1e395]
+              - paragraph [ref=f1e396]:
+                - text: Guarda siempre el
+                - code [ref=f1e397]: x-request-id
+                - text: ; es la referencia que permite seguir una operación de extremo a extremo.
+            - generic [ref=f1e398]:
+              - generic [ref=f1e399]:
+                - text: "400"
+                - code [ref=f1e400]: validation_error
+                - paragraph [ref=f1e401]: Corrige el payload; no reintentes automáticamente.
+              - generic [ref=f1e402]:
+                - text: "401"
+                - code [ref=f1e403]: invalid_credentials
+                - paragraph [ref=f1e404]: Revisa key, secret y estado de la credencial.
+              - generic [ref=f1e405]:
+                - text: "403"
+                - code [ref=f1e406]: permission_denied
+                - paragraph [ref=f1e407]: La clave no tiene el scope o rol requerido.
+              - generic [ref=f1e408]:
+                - text: "409"
+                - code [ref=f1e409]: idempotency_conflict
+                - paragraph [ref=f1e410]: La misma clave se usó con otro payload.
+              - generic [ref=f1e411]:
+                - text: "429"
+                - code [ref=f1e412]: rate_limit_exceeded
+                - paragraph [ref=f1e413]: Respeta retry-after y usa backoff exponencial.
+              - generic [ref=f1e414]:
+                - text: 5xx
+                - code [ref=f1e415]: internal_error
+                - paragraph [ref=f1e416]: Reintenta con backoff y la misma idempotency-key.
+          - generic [ref=f1e417]:
+            - generic [ref=f1e418]:
+              - paragraph [ref=f1e419]: Go live
+              - heading "Checklist antes de producción" [level=2] [ref=f1e420]
+              - paragraph [ref=f1e421]: Completa estas verificaciones con credenciales test. Después crea una clave production separada y cambia únicamente las variables del servidor.
+            - generic [ref=f1e422]:
+              - paragraph [ref=f1e427]: Credenciales separadas para test y producción.
+              - paragraph [ref=f1e432]: Secrets almacenados en un gestor seguro.
+              - paragraph [ref=f1e437]: Idempotencia probada en todas las operaciones monetarias.
+              - paragraph [ref=f1e442]: Reintentos limitados con backoff para 429 y 5xx.
+              - paragraph [ref=f1e447]: Firmas y deduplicación de webhooks verificadas.
+              - paragraph [ref=f1e452]: Logs con request ID, status y latencia, sin datos sensibles.
+            - generic [ref=f1e453]:
+              - heading "¿Listo para construir?" [level=3] [ref=f1e454]
+              - paragraph [ref=f1e455]: Crea tu cuenta de desarrollador, genera una credencial test y realiza tu primera petición. La referencia OpenAPI está disponible para automatizar el resto.
+              - generic [ref=f1e456]:
+                - link "Crear cuenta" [ref=f1e457] [cursor=pointer]:
+                  - /url: /developers-portal/register
+                - link "OpenAPI JSON" [ref=f1e460] [cursor=pointer]:
+                  - /url: /api/docs/openapi.json
+        - generic [ref=f1e466]:
+          - generic [ref=f1e467]:
+            - img "FondosEG" [ref=f1e470]
+            - generic [ref=f1e471]: FondosEG
+          - paragraph [ref=f1e472]: FondosEG API v1 · Diseñada para integraciones seguras.
+  - button "Open Next.js Dev Tools" [ref=f1e479] [cursor=pointer]:
+    - generic [ref=f1e482]:
+      - text: Compiling
+      - generic [ref=f1e483]:
+        - generic [ref=f1e484]: .
+        - generic [ref=f1e485]: .
+        - generic [ref=f1e486]: .
+  - alert [ref=f1e487]

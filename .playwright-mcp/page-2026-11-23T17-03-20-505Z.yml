@@ -1,0 +1,186 @@
+- generic [ref=f2e2]:
+  - link "Saltar al contenido" [ref=f2e3] [cursor=pointer]:
+    - /url: "#landing-content"
+  - banner [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - link "FondosEG inicio" [ref=f2e6] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f2e7]:
+          - img "FondosEG" [ref=f2e10]
+          - generic [ref=f2e11]: FondosEG
+      - navigation [ref=f2e12]:
+        - link "Gestores" [ref=f2e13] [cursor=pointer]:
+          - /url: /landing/gestores
+        - link "Aliados" [ref=f2e14] [cursor=pointer]:
+          - /url: /landing/aliados
+        - link "Developers" [ref=f2e15] [cursor=pointer]:
+          - /url: /landing/developers
+        - button "Recursos" [ref=f2e17]
+      - generic [ref=f2e20]:
+        - button [disabled] [aria-hidden] [ref=f2e21] [cursor=pointer]
+        - link "Entrar" [ref=f2e24] [cursor=pointer]:
+          - /url: /login
+        - link "Crear una cuenta" [ref=f2e25] [cursor=pointer]:
+          - /url: /register
+  - main [ref=f2e28]:
+    - generic [ref=f2e29]:
+      - generic [ref=f2e30]:
+        - generic [ref=f2e31]: Tus operaciones en un solo lugar
+        - heading "Mueve dinero con velocidad, control y confianza" [level=1] [ref=f2e33]
+        - paragraph [ref=f2e34]: FondosEG centraliza tus transferencias, saldos y movimientos para que puedas seguir tus operaciones desde un solo lugar.
+        - generic [ref=f2e35]:
+          - link "Crear una cuenta" [ref=f2e36] [cursor=pointer]:
+            - /url: /register
+          - link "Conocer funciones" [ref=f2e39] [cursor=pointer]:
+            - /url: /landing/funciones
+        - generic [ref=f2e42]:
+          - generic [ref=f2e43]: Acceso web
+          - generic [ref=f2e47]: Sin instalación
+          - generic [ref=f2e51]: Seguimiento claro
+      - img "Panel de FondosEG en ordenador, tableta y móvil" [ref=f2e57]
+    - generic [ref=f2e58]:
+      - generic [ref=f2e59]:
+        - paragraph [ref=f2e61]: TODO LO QUE NECESITAS
+        - heading "Potentes herramientas para mover tu negocio" [level=2] [ref=f2e63]
+      - generic [ref=f2e64]:
+        - article [ref=f2e66]:
+          - heading "Transferencias con seguimiento" [level=3] [ref=f2e70]
+          - paragraph [ref=f2e71]: Crea y consulta transferencias desde un solo lugar, con estados y referencias para seguir cada operación.
+          - link "Más información sobre Transferencias con seguimiento" [ref=f2e72] [cursor=pointer]:
+            - /url: /landing/transferencias-instantaneas
+            - text: Saber más
+        - article [ref=f2e76]:
+          - heading "Billetera segura" [level=3] [ref=f2e82]
+          - paragraph [ref=f2e83]: Consulta tu saldo y movimientos con acceso protegido según tu cuenta y tus permisos.
+          - link "Más información sobre Billetera segura" [ref=f2e84] [cursor=pointer]:
+            - /url: /landing/billetera-segura
+            - text: Saber más
+        - article [ref=f2e88]:
+          - heading "Trazabilidad completa" [level=3] [ref=f2e93]
+          - paragraph [ref=f2e94]: Visualiza cada movimiento, descarga reportes y da seguimiento operativo con total transparencia.
+          - link "Más información sobre Trazabilidad completa" [ref=f2e95] [cursor=pointer]:
+            - /url: /landing/trazabilidad-completa
+            - text: Saber más
+        - article [ref=f2e99]:
+          - heading "API e integraciones" [level=3] [ref=f2e104]
+          - paragraph [ref=f2e105]: Conecta FondosEG con tus sistemas para automatizar pagos, conciliaciones y flujos de trabajo.
+          - link "Más información sobre API e integraciones" [ref=f2e106] [cursor=pointer]:
+            - /url: /landing/api-integraciones
+            - text: Saber más
+    - generic [ref=f2e109]:
+      - generic [ref=f2e110]:
+        - paragraph [ref=f2e112]: PARA CADA ROL, UNA EXPERIENCIA PENSADA PARA TI
+        - heading "Encuentra tu forma de operar" [level=2] [ref=f2e114]
+      - generic [ref=f2e115]:
+        - link [ref=f2e117] [cursor=pointer]:
+          - /url: /landing/gestores
+          - generic [ref=f2e118]:
+            - heading "Gestores" [level=3] [ref=f2e119]
+            - paragraph [ref=f2e120]: Administra operaciones, controla billeteras, comisiones y rendimiento de tu red en un solo lugar.
+            - strong [ref=f2e121]: Conocer más
+        - link [ref=f2e125] [cursor=pointer]:
+          - /url: /landing/aliados
+          - generic [ref=f2e126]:
+            - heading "Aliados" [level=3] [ref=f2e127]
+            - paragraph [ref=f2e128]: Ofrece servicios financieros a tu red con herramientas simples, seguras y sin complicaciones.
+            - strong [ref=f2e129]: Conocer más
+        - link [ref=f2e133] [cursor=pointer]:
+          - /url: /landing/developers
+          - generic [ref=f2e134]:
+            - heading "Developers" [level=3] [ref=f2e135]
+            - paragraph [ref=f2e136]: Integra nuestras APIs y construye experiencias financieras rápidas, seguras y escalables.
+            - strong [ref=f2e137]: Conocer más
+    - generic [ref=f2e140]:
+      - generic [ref=f2e141]:
+        - paragraph [ref=f2e143]: CONFIANZA EN CADA MOVIMIENTO
+        - heading "Infraestructura sólida para operaciones seguras" [level=2] [ref=f2e145]
+      - generic [ref=f2e146]:
+        - article [ref=f2e148]:
+          - generic [ref=f2e153]:
+            - heading "Controles de cumplimiento" [level=3] [ref=f2e154]
+            - paragraph [ref=f2e155]: Registra consentimientos y consulta las políticas aplicables a tus operaciones.
+        - article [ref=f2e157]:
+          - generic [ref=f2e163]:
+            - heading "Acceso protegido" [level=3] [ref=f2e164]
+            - paragraph [ref=f2e165]: La autenticación y los permisos por rol ayudan a proteger los datos y las operaciones.
+        - article [ref=f2e167]:
+          - generic [ref=f2e173]:
+            - heading "Saldos y movimientos" [level=3] [ref=f2e174]
+            - paragraph [ref=f2e175]: Consulta el saldo disponible y revisa los movimientos registrados en tu cuenta.
+        - article [ref=f2e177]:
+          - generic [ref=f2e183]:
+            - heading "Operación transparente" [level=3] [ref=f2e184]
+            - paragraph [ref=f2e185]: Revisa comisiones, estados y reportes según los permisos de tu cuenta.
+    - generic [ref=f2e187]:
+      - generic [ref=f2e188]:
+        - heading "Comienza con FondosEG" [level=2] [ref=f2e189]
+        - paragraph [ref=f2e190]: Crea tu cuenta y consulta las herramientas disponiblespara gestionar tus operaciones con claridad.
+      - generic [ref=f2e191]:
+        - link "Crear una cuenta" [ref=f2e192] [cursor=pointer]:
+          - /url: /register
+        - paragraph [ref=f2e195]:
+          - generic [ref=f2e196]: Acceso web
+          - generic [ref=f2e200]: Sin instalación
+          - generic [ref=f2e204]: Seguimiento de operaciones
+  - contentinfo [ref=f2e208]:
+    - generic [ref=f2e209]:
+      - generic [ref=f2e210]:
+        - generic [ref=f2e211]:
+          - img "FondosEG" [ref=f2e214]
+          - generic [ref=f2e215]: FondosEG
+        - paragraph [ref=f2e216]: Transferencias, saldos y seguimiento de operaciones en una sola plataforma.
+        - generic [ref=f2e217]:
+          - link "Facebook" [ref=f2e218] [cursor=pointer]:
+            - /url: https://facebook.com/fondoseg
+          - link "LinkedIn" [ref=f2e222] [cursor=pointer]:
+            - /url: https://linkedin.com/company/fondoseg
+          - link "X / Twitter" [ref=f2e227] [cursor=pointer]:
+            - /url: https://x.com/fondoseg
+          - link "YouTube" [ref=f2e230] [cursor=pointer]:
+            - /url: https://youtube.com/@FondosEG
+      - generic [ref=f2e234]:
+        - heading "Producto" [level=4] [ref=f2e235]
+        - link "Funciones" [ref=f2e236] [cursor=pointer]:
+          - /url: /landing/funciones
+        - link "Seguridad" [ref=f2e237] [cursor=pointer]:
+          - /url: /landing/seguridad
+        - link "Precios" [ref=f2e238] [cursor=pointer]:
+          - /url: /landing/precios
+        - link "Novedades" [ref=f2e239] [cursor=pointer]:
+          - /url: /landing/novedades
+      - generic [ref=f2e240]:
+        - heading "Para gestores" [level=4] [ref=f2e241]
+        - link "Dashboard" [ref=f2e242] [cursor=pointer]:
+          - /url: /landing/dashboard
+        - link "Liquidaciones" [ref=f2e243] [cursor=pointer]:
+          - /url: /landing/liquidaciones
+        - link "Reportes" [ref=f2e244] [cursor=pointer]:
+          - /url: /landing/reportes
+        - link "Soporte" [ref=f2e245] [cursor=pointer]:
+          - /url: /landing/soporte
+      - generic [ref=f2e246]:
+        - heading "Developers" [level=4] [ref=f2e247]
+        - link "Documentación" [ref=f2e248] [cursor=pointer]:
+          - /url: /documentation
+        - link "API Reference" [ref=f2e249] [cursor=pointer]:
+          - /url: /landing/api-reference
+        - link "Sandbox" [ref=f2e250] [cursor=pointer]:
+          - /url: /landing/sandbox
+        - link "Estado de API" [ref=f2e251] [cursor=pointer]:
+          - /url: /landing/estado-api
+      - generic [ref=f2e252]:
+        - heading "Legal" [level=4] [ref=f2e253]
+        - link "Términos y condiciones" [ref=f2e254] [cursor=pointer]:
+          - /url: /landing/terminos
+        - link "Política de privacidad" [ref=f2e255] [cursor=pointer]:
+          - /url: /landing/privacidad
+        - link "Cumplimiento" [ref=f2e256] [cursor=pointer]:
+          - /url: /landing/cumplimiento
+        - link "Cookies" [ref=f2e257] [cursor=pointer]:
+          - /url: /landing/cookies
+      - generic [ref=f2e258]:
+        - heading "¿Necesitas ayuda?" [level=4] [ref=f2e259]
+        - link "soporte@fondoseg.com" [ref=f2e260] [cursor=pointer]:
+          - /url: mailto:soporte@fondoseg.com
+        - paragraph [ref=f2e264]: +240 555 984 943
+    - paragraph [ref=f2e267]: © 2026 FondosEG. Todos los derechos reservados.

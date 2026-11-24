@@ -1,0 +1,67 @@
+- generic [active] [ref=f3e1]:
+  - main [ref=f3e2]:
+    - generic [ref=f3e3]:
+      - link "FondosEG FondosEG" [ref=f3e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f3e5]:
+          - img "FondosEG" [ref=f3e8]
+          - generic [ref=f3e9]: FondosEG
+      - generic [ref=f3e10]:
+        - button [disabled] [aria-hidden] [ref=f3e11] [cursor=pointer]
+        - link "Volver al inicio" [ref=f3e14] [cursor=pointer]:
+          - /url: /
+    - generic [ref=f3e15]:
+      - generic [ref=f3e16]:
+        - generic [ref=f3e17]: Producto
+        - heading "Las funciones que ya operan dentro de FondosEG" [level=1] [ref=f3e18]
+        - paragraph [ref=f3e19]: La plataforma reúne transferencias de gestores, movimientos entre billeteras, saldos, historial, notificaciones, soporte e integraciones en un solo flujo.
+        - link "Crear una cuenta" [ref=f3e20] [cursor=pointer]:
+          - /url: /register
+      - article [ref=f3e21]:
+        - heading "Disponible actualmente" [level=2] [ref=f3e22]
+        - paragraph [ref=f3e23]: Transferencias de gestores y clientes
+        - paragraph [ref=f3e27]: Saldos disponibles y reservados
+        - paragraph [ref=f3e31]: Historial y estados operativos
+    - generic [ref=f3e35]:
+      - generic [ref=f3e37]:
+        - paragraph [ref=f3e38]: QUÉ PUEDES HACER
+        - heading "Explora las funciones" [level=2] [ref=f3e39]
+        - text: Conoce las herramientas disponibles y elige las que mejor se adaptan a ti.
+      - generic [ref=f3e41]:
+        - article [ref=f3e43]:
+          - generic [ref=f3e44]: "01"
+          - heading "Transferencias de gestores" [level=3] [ref=f3e45]
+          - paragraph [ref=f3e46]: Los gestores pueden crear transferencias en XAF con datos del ordenante, beneficiario, documentos, ciudad de destino e importe.
+          - list [ref=f3e47]:
+            - listitem [ref=f3e48]: Código único por transferencia
+            - listitem [ref=f3e52]: Cálculo de comisión según el importe
+            - listitem [ref=f3e56]: Estados creada, disponible, pagada y cancelada
+            - listitem [ref=f3e60]: Consentimiento previo del servicio de pago
+        - article [ref=f3e65]:
+          - generic [ref=f3e66]: "02"
+          - heading "Billeteras de clientes" [level=3] [ref=f3e67]
+          - paragraph [ref=f3e68]: Los clientes registrados pueden transferir saldo a otro cliente mediante teléfono, verificación y confirmación.
+          - list [ref=f3e69]:
+            - listitem [ref=f3e70]: Reserva de saldo durante la operación
+            - listitem [ref=f3e74]: Código y QR de verificación
+            - listitem [ref=f3e78]: Confirmación, cancelación y expiración
+            - listitem [ref=f3e82]: Actualización de ambos saldos en una transacción
+        - article [ref=f3e87]:
+          - generic [ref=f3e88]: "03"
+          - heading "Seguimiento operativo" [level=3] [ref=f3e89]
+          - paragraph [ref=f3e90]: La aplicación conserva el contexto necesario para consultar cada movimiento y actuar según el rol.
+          - list [ref=f3e91]:
+            - listitem [ref=f3e92]: Historial combinado de transferencias
+            - listitem [ref=f3e96]: Notificaciones internas y SMS configurables
+            - listitem [ref=f3e100]: Recibos y referencias de operación
+            - listitem [ref=f3e104]: Soporte y reclamaciones vinculadas a transacciones
+    - generic [ref=f3e110]:
+      - heading "Alcance de esta página" [level=2] [ref=f3e111]
+      - paragraph [ref=f3e112]: La disponibilidad de cada función depende de tu tipo de cuenta y de los permisos asignados.
+    - generic [ref=f3e114]:
+      - generic [ref=f3e115]:
+        - paragraph [ref=f3e116]: FondosEG
+        - heading "Continúa desde la función correspondiente" [level=2] [ref=f3e117]
+      - link "Crear una cuenta" [ref=f3e118] [cursor=pointer]:
+        - /url: /register
+  - button "Open Next.js Dev Tools" [ref=f3e124] [cursor=pointer]

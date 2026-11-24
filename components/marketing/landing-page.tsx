@@ -2,10 +2,11 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { MotionConfig, motion, useReducedMotion, type Transition } from 'framer-motion';
 import { UserButton, useAuth } from '@clerk/nextjs';
 import {
-  ArrowRight, BarChart3, BookOpen, ChevronDown,
+  ArrowRight, BarChart3, BookOpen, CheckCircle2, ChevronDown,
   Code2, Eye, Facebook, Linkedin, LockKeyhole, Mail,
   Menu, Phone, ShieldCheck, TrendingUp, Twitter,
   Users, WalletCards, X, Youtube, Zap,
@@ -14,10 +15,8 @@ import {
 import { DashboardLogo } from '@/components/layout/dashboard-logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { cn } from '@/lib/utils';
-import {
-  FadeIn, FadeInDown, FadeInLeft, FadeInRight,
-  StaggerContainer, StaggerItem,
-} from '@/components/marketing/motion-elements';
+import { ScaleIn, StaggerContainer, StaggerItem } from '@/components/marketing/motion-elements';
+import { BorderBeam, Spotlight } from '@/components/marketing/card-effects';
 
 export type LandingRole = 'gestores' | 'aliados' | 'developers';
 
@@ -28,10 +27,10 @@ const roleCopy = {
 };
 
 const tools = [
-  { icon: Zap, title: 'Transferencias\ncon seguimiento', text: 'Crea y consulta transferencias desde un solo lugar, con estados y referencias para seguir cada operación.', tone: 'pink', href: '/landing/transferencias-instantaneas' },
-  { icon: LockKeyhole, title: 'Billetera\nsegura', text: 'Consulta tu saldo y movimientos con acceso protegido según tu cuenta y tus permisos.', tone: 'blue', href: '/landing/billetera-segura' },
-  { icon: TrendingUp, title: 'Trazabilidad\ncompleta', text: 'Visualiza cada movimiento, descarga reportes y da seguimiento operativo con total transparencia.', tone: 'green', href: '/landing/trazabilidad-completa' },
-  { icon: Code2, title: 'API e\nintegraciones', text: 'Conecta FondosEG con tus sistemas para automatizar pagos, conciliaciones y flujos de trabajo.', tone: 'purple', href: '/landing/api-integraciones' },
+  { icon: Zap, title: 'Transferencias\ncon seguimiento', text: 'Crea y consulta transferencias desde un solo lugar, con estados y referencias para seguir cada operación.', href: '/landing/transferencias-instantaneas' },
+  { icon: LockKeyhole, title: 'Billetera\nsegura', text: 'Consulta tu saldo y movimientos con acceso protegido según tu cuenta y tus permisos.', href: '/landing/billetera-segura' },
+  { icon: TrendingUp, title: 'Trazabilidad\ncompleta', text: 'Visualiza cada movimiento, descarga reportes y da seguimiento operativo con total transparencia.', href: '/landing/trazabilidad-completa' },
+  { icon: Code2, title: 'API e\nintegraciones', text: 'Conecta FondosEG con tus sistemas para automatizar pagos, conciliaciones y flujos de trabajo.', href: '/landing/api-integraciones' },
 ];
 
 const trust = [
@@ -40,6 +39,23 @@ const trust = [
   { icon: BarChart3, title: 'Saldos y\nmovimientos', text: 'Consulta el saldo disponible y revisa los movimientos registrados en tu cuenta.' },
   { icon: Eye, title: 'Operación\ntransparente', text: 'Revisa comisiones, estados y reportes según los permisos de tu cuenta.' },
 ];
+
+const heroChecks = ['Acceso web', 'Sin instalación', 'Seguimiento claro'];
+const roleHighlights = ['Seguimiento de operaciones', 'Acceso según tu rol', 'Soporte y trazabilidad'];
+
+/** Elevación al pasar el ratón por las tarjetas (Framer no la aplica con el dedo). */
+const CARD_HOVER = { y: -4 };
+const CARD_HOVER_TRANSITION: Transition = { type: 'spring', stiffness: 420, damping: 32 };
+
+/** Retardo de la entrada CSS (`.public-enter`) de cada pieza visible al cargar. */
+function enterDelay(ms: number): CSSProperties {
+  return { '--enter-delay': `${ms}ms` } as CSSProperties;
+}
+
+/** Vaivén lento y continuo de los adornos del héroe. */
+function floatLoop(duration: number): Transition {
+  return { duration, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' };
+}
 
 function Header() {
   const { isSignedIn } = useAuth();
@@ -78,7 +94,7 @@ function Header() {
     document.addEventListener('mousedown', closeResources);
     return () => document.removeEventListener('mousedown', closeResources);
   }, []);
-  return <header className={cn('landing-header', scrolled && 'landing-header--scrolled')}>
+  return <header className={cn('landing-header public-enter', scrolled && 'landing-header--scrolled')}>
     <div className="landing-nav">
       {/* Mismas medidas que la marca del dashboard: el logotipo se ve igual
           en toda la aplicación. */}
@@ -122,42 +138,156 @@ function Header() {
   </header>;
 }
 
-function Shell({ children }: { children: ReactNode }) { return <div className="landing-root"><a className="landing-skip-link" href="#landing-content">Saltar al contenido</a><Header /><main id="landing-content">{children}</main><Footer /></div>; }
+/** `reducedMotion="user"`: con «reducir movimiento» Framer anula desplazamientos y bucles. */
+function Shell({ children }: { children: ReactNode }) {
+  return <MotionConfig reducedMotion="user">
+    <div className="landing-root">
+      <a className="landing-skip-link" href="#landing-content">Saltar al contenido</a>
+      <Header />
+      <main id="landing-content">{children}</main>
+      <Footer />
+    </div>
+  </MotionConfig>;
+}
 
-function SectionTitle({ eyebrow, children }: { eyebrow: string; children: ReactNode }) { return <div className="section-heading"><p>{eyebrow}</p><h2>{children}</h2></div>; }
+/** Antetítulo y título entran escalonados. */
+function SectionTitle({ eyebrow, children }: { eyebrow: string; children: ReactNode }) {
+  return <StaggerContainer className="section-heading">
+    <StaggerItem><p>{eyebrow}</p></StaggerItem>
+    <StaggerItem><h2>{children}</h2></StaggerItem>
+  </StaggerContainer>;
+}
 
-function Footer() { return <footer className="landing-footer"><div className="footer-grid">
-  <div className="footer-brand"><DashboardLogo size="md" labelClassName="text-xl" /><p>Transferencias, saldos y seguimiento de operaciones en una sola plataforma.</p><div className="socials"><a href="https://facebook.com/fondoseg" target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook /></a><a href="https://linkedin.com/company/fondoseg" target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin /></a><a href="https://x.com/fondoseg" target="_blank" rel="noreferrer" aria-label="X / Twitter"><Twitter /></a><a href="https://youtube.com/@FondosEG" target="_blank" rel="noreferrer" aria-label="YouTube"><Youtube /></a></div></div>
-  <FooterLinks title="Producto" links={[{label:'Funciones',href:'/landing/funciones'},{label:'Seguridad',href:'/landing/seguridad'},{label:'Precios',href:'/landing/precios'},{label:'Novedades',href:'/landing/novedades'}]} />
-  <FooterLinks title="Para gestores" links={[{label:'Dashboard',href:'/landing/dashboard'},{label:'Liquidaciones',href:'/landing/liquidaciones'},{label:'Reportes',href:'/landing/reportes'},{label:'Soporte',href:'/landing/soporte'}]} />
-  <FooterLinks title="Developers" links={[{label:'Documentación',href:'/documentation'},{label:'API Reference',href:'/landing/api-reference'},{label:'Sandbox',href:'/landing/sandbox'},{label:'Estado de API',href:'/landing/estado-api'}]} />
-  <FooterLinks title="Legal" links={[{label:'Términos y condiciones',href:'/landing/terminos'},{label:'Política de privacidad',href:'/landing/privacidad'},{label:'Cumplimiento',href:'/landing/cumplimiento'},{label:'Cookies',href:'/landing/cookies'}]} />
-  <div className="footer-help"><h4>¿Necesitas ayuda?</h4><a href="mailto:soporte@fondoseg.com"><Mail /> soporte@fondoseg.com</a><p><Phone /> +240 555 984 943</p></div>
-  </div><p className="copyright">© {new Date().getFullYear()} FondosEG. Todos los derechos reservados.</p></footer>; }
-function FooterLinks({ title, links }: { title: string; links: { label: string; href: string }[] }) { return <div><h4>{title}</h4>{links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div>; }
+function Footer() {
+  return <footer className="landing-footer">
+    <StaggerContainer className="footer-grid">
+      <StaggerItem className="footer-brand"><DashboardLogo size="md" labelClassName="text-xl" /><p>Transferencias, saldos y seguimiento de operaciones en una sola plataforma.</p><div className="socials"><a href="https://facebook.com/fondoseg" target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook /></a><a href="https://linkedin.com/company/fondoseg" target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin /></a><a href="https://x.com/fondoseg" target="_blank" rel="noreferrer" aria-label="X / Twitter"><Twitter /></a><a href="https://youtube.com/@FondosEG" target="_blank" rel="noreferrer" aria-label="YouTube"><Youtube /></a></div></StaggerItem>
+      <FooterLinks title="Producto" links={[{label:'Funciones',href:'/landing/funciones'},{label:'Seguridad',href:'/landing/seguridad'},{label:'Precios',href:'/landing/precios'},{label:'Novedades',href:'/landing/novedades'}]} />
+      <FooterLinks title="Para gestores" links={[{label:'Dashboard',href:'/landing/dashboard'},{label:'Liquidaciones',href:'/landing/liquidaciones'},{label:'Reportes',href:'/landing/reportes'},{label:'Soporte',href:'/landing/soporte'}]} />
+      <FooterLinks title="Developers" links={[{label:'Documentación',href:'/documentation'},{label:'API Reference',href:'/landing/api-reference'},{label:'Sandbox',href:'/landing/sandbox'},{label:'Estado de API',href:'/landing/estado-api'}]} />
+      <FooterLinks title="Legal" links={[{label:'Términos y condiciones',href:'/landing/terminos'},{label:'Política de privacidad',href:'/landing/privacidad'},{label:'Cumplimiento',href:'/landing/cumplimiento'},{label:'Cookies',href:'/landing/cookies'}]} />
+      <StaggerItem className="footer-help"><h4>¿Necesitas ayuda?</h4><a href="mailto:soporte@fondoseg.com"><Mail /> soporte@fondoseg.com</a><p><Phone /> +240 555 984 943</p></StaggerItem>
+    </StaggerContainer>
+    <p className="copyright">© {new Date().getFullYear()} FondosEG. Todos los derechos reservados.</p>
+  </footer>;
+}
+
+function FooterLinks({ title, links }: { title: string; links: { label: string; href: string }[] }) {
+  return <StaggerItem><h4>{title}</h4>{links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</StaggerItem>;
+}
+
+/** Maqueta flotando con dos órbitas que oscilan; parte de la pose que pinta el servidor. */
+function HeroVisual() {
+  const reduceMotion = useReducedMotion();
+  return <div className="hero-visual public-enter public-enter--visual" style={enterDelay(180)}>
+    <motion.div className="orbit orbit-a" style={{ rotate: -9 }} animate={reduceMotion ? undefined : { rotate: -4 }} transition={floatLoop(9)} />
+    <motion.div className="orbit orbit-b" style={{ rotate: 8 }} animate={reduceMotion ? undefined : { rotate: 12 }} transition={floatLoop(11)} />
+    <motion.div className="hero-mockup" animate={reduceMotion ? undefined : { y: -10 }} transition={floatLoop(4.5)}>
+      <Image src="/mockup.png" alt="Panel de FondosEG en ordenador, tableta y móvil" width={2048} height={1228} priority />
+    </motion.div>
+  </div>;
+}
+
+function HeroSection() {
+  return <section className="hero-section">
+    <div className="hero-copy">
+      <span className="hero-pill public-enter" style={enterDelay(0)}><i aria-hidden="true" />Tus operaciones en un solo lugar</span>
+      <h1 className="public-enter" style={enterDelay(70)}>Mueve dinero con velocidad, control y confianza</h1>
+      <p className="public-enter" style={enterDelay(140)}>FondosEG centraliza tus transferencias, saldos y movimientos para que puedas seguir tus operaciones desde un solo lugar.</p>
+      <div className="hero-buttons public-enter" style={enterDelay(210)}><Link className="btn-primary" href="/register">Crear una cuenta <ArrowRight /></Link><Link className="demo-button" href="/landing/funciones">Conocer funciones <ArrowRight /></Link></div>
+      <div className="hero-checks public-enter" style={enterDelay(280)}>{heroChecks.map((check) => <span key={check}><CheckCircle2 />{check}</span>)}</div>
+    </div>
+    <HeroVisual />
+  </section>;
+}
+
+function ToolsSection({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return <section className="landing-section">
+    <SectionTitle eyebrow={eyebrow}>{title}</SectionTitle>
+    <StaggerContainer className="feature-grid">
+      {tools.map(({ icon: Icon, ...tool }) => <StaggerItem key={tool.title} whileHover={CARD_HOVER} transition={CARD_HOVER_TRANSITION}>
+        <Spotlight asChild>
+          <article className="feature-card">
+            <div className="icon-box"><Icon /></div>
+            <h3>{tool.title}</h3>
+            <p>{tool.text}</p>
+            <Link href={tool.href} aria-label={`Más información sobre ${tool.title.replace('\n', ' ')}`}>Saber más <ArrowRight /></Link>
+          </article>
+        </Spotlight>
+      </StaggerItem>)}
+    </StaggerContainer>
+  </section>;
+}
+
+function RolesSection() {
+  return <section className="landing-section roles-section">
+    <SectionTitle eyebrow="PARA CADA ROL, UNA EXPERIENCIA PENSADA PARA TI">Encuentra tu forma de operar</SectionTitle>
+    <StaggerContainer className="role-grid">
+      {(Object.keys(roleCopy) as LandingRole[]).map((key) => {
+        const role = roleCopy[key];
+        const Icon = role.icon;
+        return <StaggerItem key={key} from="scale" className="role-grid-item" whileHover={CARD_HOVER} transition={CARD_HOVER_TRANSITION}>
+          <Spotlight asChild>
+            <Link href={role.href} className="role-card">
+              <div className="role-card-content"><h3>{role.label}</h3><p>{role.text}</p><strong>Conocer más <ArrowRight /></strong></div>
+              <div className="role-art" aria-hidden="true"><Icon /></div>
+            </Link>
+          </Spotlight>
+        </StaggerItem>;
+      })}
+    </StaggerContainer>
+  </section>;
+}
+
+function TrustSection() {
+  return <section className="landing-section">
+    <SectionTitle eyebrow="CONFIANZA EN CADA MOVIMIENTO">Infraestructura sólida para operaciones seguras</SectionTitle>
+    <StaggerContainer className="trust-grid">
+      {trust.map(({ icon: Icon, ...item }) => <StaggerItem key={item.title} from="left">
+        <Spotlight asChild>
+          <article className="trust-card"><div><Icon /></div><section><h3>{item.title}</h3><p>{item.text}</p></section></article>
+        </Spotlight>
+      </StaggerItem>)}
+    </StaggerContainer>
+  </section>;
+}
+
+function CtaSection() {
+  return <ScaleIn>
+    <section className="cta-section">
+      <BorderBeam />
+      <div><h2>Comienza con <span>FondosEG</span></h2><p>Crea tu cuenta y consulta las herramientas disponibles<br/>para gestionar tus operaciones con claridad.</p></div>
+      <div className="cta-actions"><Link className="btn-primary" href="/register">Crear una cuenta <ArrowRight /></Link><p>{['Acceso web', 'Sin instalación', 'Seguimiento de operaciones'].map((item) => <span key={item}><CheckCircle2 />{item}</span>)}</p></div>
+    </section>
+  </ScaleIn>;
+}
 
 export function LandingPage() {
   return <Shell>
-  <section className="hero-section">
-    <div className="hero-glow" />
-    <div className="hero-copy">
-      <FadeInDown><span className="hero-pill">Tus operaciones en un solo lugar</span></FadeInDown>
-      <FadeIn><h1>Mueve dinero con <span>velocidad, control</span> y confianza</h1></FadeIn>
-      <FadeIn><p>FondosEG centraliza tus transferencias, saldos y movimientos para que puedas seguir tus operaciones desde un solo lugar.</p></FadeIn>
-      <FadeIn><div className="hero-buttons"><Link className="btn-primary" href="/register">Crear una cuenta <ArrowRight /></Link><Link className="demo-button" href="/landing/funciones">Conocer funciones <ArrowRight /></Link></div></FadeIn>
-      <FadeIn><div className="hero-checks"><span>Acceso web</span><span>Sin instalación</span><span>Seguimiento claro</span></div></FadeIn>
-    </div>
-    <FadeInRight><div className="hero-visual"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><Image src="/mockup.png" alt="Panel de FondosEG en ordenador, tableta y móvil" width={2048} height={1228} priority /></div></FadeInRight>
-  </section>
-
-  <section className="landing-section"><FadeIn><SectionTitle eyebrow="TODO LO QUE NECESITAS">Potentes herramientas para <span>mover tu negocio</span></SectionTitle></FadeIn><StaggerContainer><div className="feature-grid">{tools.map(({icon:Icon,...f})=><StaggerItem key={f.title}><article className="feature-card"><div className={`icon-box ${f.tone}`}><Icon /></div><h3>{f.title}</h3><p>{f.text}</p><Link className={f.tone} href={f.href} aria-label={`Más información sobre ${f.title.replace('\n', ' ')}`}>Saber más <ArrowRight /></Link></article></StaggerItem>)}</div></StaggerContainer></section>
-
-  <section className="landing-section roles-section"><FadeIn><SectionTitle eyebrow="PARA CADA ROL, UNA EXPERIENCIA PENSADA PARA TI">Encuentra tu forma de operar</SectionTitle></FadeIn><StaggerContainer><div className="role-grid">{(Object.keys(roleCopy) as LandingRole[]).map((key,i)=>{const r=roleCopy[key];const Icon=r.icon;return <StaggerItem key={key} className="role-grid-item"><Link href={r.href} className={`role-card role-${i+1}`}><div className="role-card-content"><h3>{r.label}</h3><p>{r.text}</p><strong>Conocer más <ArrowRight /></strong></div><div className="role-art" aria-hidden="true"><Icon/></div></Link></StaggerItem>})}</div></StaggerContainer></section>
-
-  <section className="landing-section"><FadeIn><SectionTitle eyebrow="CONFIANZA EN CADA MOVIMIENTO">Infraestructura sólida para operaciones seguras</SectionTitle></FadeIn><StaggerContainer><div className="trust-grid">{trust.map(({icon:Icon,...x})=><StaggerItem key={x.title}><article className="trust-card"><div><Icon /></div><section><h3>{x.title}</h3><p>{x.text}</p></section></article></StaggerItem>)}</div></StaggerContainer></section>
-
-  <FadeIn><section className="cta-section"><div><h2>Comienza con <span>FondosEG</span></h2><p>Crea tu cuenta y consulta las herramientas disponibles<br/>para gestionar tus operaciones con claridad.</p></div><div className="cta-actions"><Link className="btn-primary" href="/register">Crear una cuenta <ArrowRight /></Link><p><span>Acceso web</span><span>Sin instalación</span><span>Seguimiento de operaciones</span></p></div></section></FadeIn>
+    <HeroSection />
+    <ToolsSection eyebrow="TODO LO QUE NECESITAS" title="Potentes herramientas para mover tu negocio" />
+    <RolesSection />
+    <TrustSection />
+    <CtaSection />
   </Shell>;
 }
 
-export function RoleLandingPage({ role }: { role: LandingRole }) { const r=roleCopy[role]; return <Shell><section className="role-detail"><FadeInLeft><div><span className="hero-pill">{r.label}</span><h1>{r.title}</h1><p>{r.text} FondosEG reúne control, seguridad y trazabilidad en una experiencia creada para tu equipo.</p><div className="hero-buttons"><Link className="btn-primary" href="/register">Crear una cuenta <ArrowRight/></Link><Link className="demo-button" href={role==='developers'?'/developers-portal':'/login'}>{role==='developers'?'Abrir portal':'Iniciar sesión'}</Link></div></div></FadeInLeft><FadeInRight><div className="role-detail-card"><h2>{r.label}</h2>{['Seguimiento de operaciones','Acceso según tu rol','Soporte y trazabilidad'].map(x=><p key={x}>{x}</p>)}</div></FadeInRight></section><section className="landing-section"><FadeIn><SectionTitle eyebrow="TODO EN UN SOLO LUGAR">La infraestructura para avanzar con confianza</SectionTitle></FadeIn><StaggerContainer><div className="feature-grid">{tools.map(({icon:I,...f})=><StaggerItem key={f.title}><article className="feature-card"><div className={`icon-box ${f.tone}`}><I/></div><h3>{f.title}</h3><p>{f.text}</p><Link href={f.href}>Saber más <ArrowRight /></Link></article></StaggerItem>)}</div></StaggerContainer></section></Shell>; }
+export function RoleLandingPage({ role }: { role: LandingRole }) {
+  const copy = roleCopy[role];
+  const isDevelopers = role === 'developers';
+  return <Shell>
+    <section className="role-detail">
+      <div className="public-enter">
+        <span className="hero-pill"><i aria-hidden="true" />{copy.label}</span>
+        <h1>{copy.title}</h1>
+        <p>{copy.text} FondosEG reúne control, seguridad y trazabilidad en una experiencia creada para tu equipo.</p>
+        <div className="hero-buttons"><Link className="btn-primary" href="/register">Crear una cuenta <ArrowRight/></Link><Link className="demo-button" href={isDevelopers ? '/developers-portal' : '/login'}>{isDevelopers ? 'Abrir portal' : 'Iniciar sesión'}</Link></div>
+      </div>
+      <div className="role-detail-card public-enter" style={enterDelay(140)}>
+        <h2>{copy.label}</h2>
+        {roleHighlights.map((item) => <p key={item}><CheckCircle2 />{item}</p>)}
+      </div>
+    </section>
+    <ToolsSection eyebrow="TODO EN UN SOLO LUGAR" title="La infraestructura para avanzar con confianza" />
+  </Shell>;
+}

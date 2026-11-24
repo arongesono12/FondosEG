@@ -1,0 +1,131 @@
+- main [ref=f1e2]:
+  - generic [ref=f1e3]:
+    - link "FondosEG FondosEG" [ref=f1e4] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f1e5]:
+        - img "FondosEG" [ref=f1e8]
+        - generic [ref=f1e9]: FondosEG
+    - generic [ref=f1e10]:
+      - button [disabled] [aria-hidden] [ref=f1e11] [cursor=pointer]
+      - link "Volver al inicio" [ref=f1e14] [cursor=pointer]:
+        - /url: /
+  - generic [ref=f1e15]:
+    - generic [ref=f1e16]: Condiciones de uso
+    - heading "Términos y condiciones de FondosEG" [level=1] [ref=f1e17]
+    - paragraph [ref=f1e18]: Regulan el acceso a la plataforma, las transferencias, billeteras, integraciones API y demás servicios operativos de FondosEG.
+    - generic [ref=f1e19]: Vigente desde el 2 de julio de 2026 · Versión 1.0
+  - generic [ref=f1e21]:
+    - complementary [ref=f1e22]:
+      - paragraph [ref=f1e23]: Contenido
+      - link "1. Objeto y aceptación" [ref=f1e24] [cursor=pointer]:
+        - /url: "#seccion-1"
+      - link "2. Naturaleza del servicio" [ref=f1e25] [cursor=pointer]:
+        - /url: "#seccion-2"
+      - link "3. Elegibilidad y cuentas" [ref=f1e26] [cursor=pointer]:
+        - /url: "#seccion-3"
+      - link "4. Verificación, cumplimiento y límites" [ref=f1e27] [cursor=pointer]:
+        - /url: "#seccion-4"
+      - link "5. Órdenes de transferencia" [ref=f1e28] [cursor=pointer]:
+        - /url: "#seccion-5"
+      - link "6. Saldos, comisiones y liquidaciones" [ref=f1e29] [cursor=pointer]:
+        - /url: "#seccion-6"
+      - link "7. Pagos de alquiler y proveedores externos" [ref=f1e30] [cursor=pointer]:
+        - /url: "#seccion-7"
+      - link "8. APIs, claves y webhooks" [ref=f1e31] [cursor=pointer]:
+        - /url: "#seccion-8"
+      - link "9. Uso permitido y obligaciones" [ref=f1e32] [cursor=pointer]:
+        - /url: "#seccion-9"
+      - link "10. Disponibilidad, cambios y suspensión" [ref=f1e33] [cursor=pointer]:
+        - /url: "#seccion-10"
+      - link "11. Responsabilidad" [ref=f1e34] [cursor=pointer]:
+        - /url: "#seccion-11"
+      - link "12. Propiedad intelectual" [ref=f1e35] [cursor=pointer]:
+        - /url: "#seccion-12"
+      - link "13. Reclamaciones y controversias" [ref=f1e36] [cursor=pointer]:
+        - /url: "#seccion-13"
+      - link "14. Legislación y contacto" [ref=f1e37] [cursor=pointer]:
+        - /url: "#seccion-14"
+    - article [ref=f1e38]:
+      - paragraph [ref=f1e43]: Este documento refleja las funciones identificadas en la aplicación FondosEG a la fecha de vigencia. Debe completarse con la identificación legal y licencias del operador antes de un lanzamiento comercial.
+      - generic [ref=f1e45]:
+        - heading "1. Objeto y aceptación" [level=2] [ref=f1e46]
+        - paragraph [ref=f1e47]: Estos términos constituyen el acuerdo entre la persona física o jurídica que utiliza FondosEG y el operador de la plataforma. Se aplican al sitio web, dashboard, cuentas de usuario, transferencias, billeteras, notificaciones, soporte, APIs, webhooks y funciones relacionadas.
+        - paragraph [ref=f1e48]: Al registrarte, acceder o autorizar una operación confirmas que has leído y aceptas estas condiciones, la Política de privacidad y la Política de cookies. Si actúas por una empresa, declaras que tienes autoridad suficiente para vincularla.
+      - generic [ref=f1e50]:
+        - heading "2. Naturaleza del servicio" [level=2] [ref=f1e51]
+        - paragraph [ref=f1e52]: FondosEG proporciona infraestructura tecnológica y operativa para registrar, gestionar, consultar y dar seguimiento a movimientos de dinero en francos CFA (XAF), incluidas transferencias de gestores, movimientos entre billeteras, pagos vinculados a alquileres e integraciones con proveedores externos.
+        - paragraph [ref=f1e53]: La disponibilidad de una función no implica que FondosEG sea por sí mismo una entidad de crédito, entidad de microfinanzas o establecimiento de pago autorizado. Cuando una operación regulada requiera un proveedor habilitado, podrá ser ejecutada por el proveedor financiero o de pagos indicado durante el proceso.
+      - generic [ref=f1e55]:
+        - heading "3. Elegibilidad y cuentas" [level=2] [ref=f1e56]
+        - list [ref=f1e57]:
+          - listitem [ref=f1e58]: Debes tener capacidad legal para contratar y facilitar información exacta, actual y verificable.
+          - listitem [ref=f1e59]: Las cuentas son personales o están asignadas a una organización; no deben compartirse credenciales ni códigos de verificación.
+          - listitem [ref=f1e60]: FondosEG puede asignar roles de cliente, gestor, administrador, superadministrador o developer, cada uno con permisos distintos.
+          - listitem [ref=f1e61]: Eres responsable de mantener actualizado tu teléfono, correo, identidad y datos organizativos, y de informar inmediatamente sobre accesos no autorizados.
+      - generic [ref=f1e63]:
+        - heading "4. Verificación, cumplimiento y límites" [level=2] [ref=f1e64]
+        - paragraph [ref=f1e65]: Podemos solicitar nombres, teléfonos, documentos de identidad, información del ordenante y beneficiario, origen o destino de fondos, motivo económico y documentación justificativa. También podemos aplicar límites, revisiones manuales, retenciones o rechazos cuando sean necesarios para seguridad, prevención del fraude, lucha contra el blanqueo, financiación del terrorismo, sanciones o cumplimiento cambiario.
+        - paragraph [ref=f1e66]: La omisión, falsedad o inconsistencia de información puede producir la suspensión de la operación o de la cuenta y, cuando corresponda, la comunicación a proveedores o autoridades competentes.
+      - generic [ref=f1e68]:
+        - heading "5. Órdenes de transferencia" [level=2] [ref=f1e69]
+        - list [ref=f1e70]:
+          - listitem [ref=f1e71]: Antes de confirmar debes revisar importe, moneda, comisión, identidad y teléfono del beneficiario, destino y referencia.
+          - listitem [ref=f1e72]: Una orden aceptada puede reservar o debitar saldo. Las transferencias entre billeteras pendientes pueden reservar fondos durante el periodo indicado por la plataforma; actualmente el flujo técnico contempla una expiración de 24 horas.
+          - listitem [ref=f1e73]: Una operación pagada, confirmada o liquidada puede ser irreversible. La corrección o cancelación depende de su estado, de la disponibilidad de fondos y de las reglas del proveedor interviniente.
+          - listitem [ref=f1e74]: Los códigos, QR y referencias de cobro son confidenciales. Quien los comparte asume el riesgo de que un tercero intente cobrar o confirmar la operación.
+          - listitem [ref=f1e75]: Los plazos mostrados son estimaciones y pueden variar por validaciones, disponibilidad del proveedor, incidencias técnicas, festivos o controles regulatorios.
+      - generic [ref=f1e77]:
+        - heading "6. Saldos, comisiones y liquidaciones" [level=2] [ref=f1e78]
+        - paragraph [ref=f1e79]: Los saldos y eventos financieros del dashboard son registros operativos de la plataforma. Las reglas tarifarias vigentes se muestran antes de confirmar cuando corresponda. Nunca debes asumir una comisión distinta de la indicada en la operación o acuerdo comercial aplicable.
+        - paragraph [ref=f1e80]: Las recargas, ajustes, reservas, devoluciones y liquidaciones pueden requerir conciliación. FondosEG conserva evidencias de saldo anterior y posterior, actor, referencia, fecha y motivo para mantener la trazabilidad.
+      - generic [ref=f1e82]:
+        - heading "7. Pagos de alquiler y proveedores externos" [level=2] [ref=f1e83]
+        - paragraph [ref=f1e84]: Las funciones de propiedades, contratos de alquiler y pagos asociados permiten registrar datos del propietario, inquilino, inmueble, periodo e importe. La ejecución del pago puede depender de una aplicación o proveedor externo. Sus términos, disponibilidad y controles también pueden resultar aplicables.
+        - paragraph [ref=f1e85]: Los enlaces o pagos gestionados mediante Revolut u otro proveedor están sujetos a la aceptación y reglas de dicho proveedor. FondosEG no controla interrupciones, rechazos o verificaciones impuestas exclusivamente por terceros.
+      - generic [ref=f1e87]:
+        - heading "8. APIs, claves y webhooks" [level=2] [ref=f1e88]
+        - list [ref=f1e89]:
+          - listitem [ref=f1e90]: Las claves API, secretos y firmas de webhook son confidenciales y deben almacenarse en sistemas seguros.
+          - listitem [ref=f1e91]: El integrador debe aplicar idempotencia, validar firmas, limitar permisos y proteger los datos recibidos.
+          - listitem [ref=f1e92]: No está permitido eludir límites, realizar ingeniería inversa, probar credenciales ajenas, introducir código malicioso ni utilizar la API para fines ilícitos.
+          - listitem [ref=f1e93]: Podemos rotar o revocar credenciales, limitar solicitudes y suspender una integración que comprometa la seguridad o estabilidad.
+      - generic [ref=f1e95]:
+        - heading "9. Uso permitido y obligaciones" [level=2] [ref=f1e96]
+        - list [ref=f1e97]:
+          - listitem [ref=f1e98]: No utilizarás FondosEG para fraude, suplantación, blanqueo, financiación ilícita, evasión de sanciones o comercio prohibido.
+          - listitem [ref=f1e99]: No proporcionarás datos de terceros sin base legítima ni enviarás comunicaciones no autorizadas.
+          - listitem [ref=f1e100]: Mantendrás fondos suficientes y verificarás la información antes de autorizar operaciones.
+          - listitem [ref=f1e101]: Cooperarás con investigaciones de incidencias, reclamaciones, contracargos o verificaciones regulatorias.
+      - generic [ref=f1e103]:
+        - heading "10. Disponibilidad, cambios y suspensión" [level=2] [ref=f1e104]
+        - paragraph [ref=f1e105]: Podemos realizar mantenimiento, corregir errores, modificar funciones o suspender temporalmente accesos por seguridad, cumplimiento, impago, abuso o riesgo operativo. Procuraremos comunicar cambios materiales cuando sea razonablemente posible.
+        - paragraph [ref=f1e106]: El servicio se presta con la diligencia razonable y no se garantiza disponibilidad ininterrumpida. Esta cláusula no limita derechos imperativos de consumidores ni responsabilidades que legalmente no puedan excluirse.
+      - generic [ref=f1e108]:
+        - heading "11. Responsabilidad" [level=2] [ref=f1e109]
+        - paragraph [ref=f1e110]: Cada usuario responde por instrucciones autorizadas desde su cuenta, datos incorrectos, divulgación de códigos o credenciales y uso contrario a estas condiciones. FondosEG responderá conforme a la normativa aplicable por daños directamente imputables a un incumplimiento probado.
+        - paragraph [ref=f1e111]: No seremos responsables por hechos fuera de control razonable, actuaciones del beneficiario, indisponibilidad de telecomunicaciones o proveedores, ni por pérdidas indirectas cuando su exclusión sea legalmente válida.
+      - generic [ref=f1e113]:
+        - heading "12. Propiedad intelectual" [level=2] [ref=f1e114]
+        - paragraph [ref=f1e115]: El software, diseño, marcas, documentación, API y contenidos de FondosEG están protegidos. Se concede únicamente un derecho limitado, revocable, no exclusivo y no transferible para utilizar el servicio conforme a estas condiciones.
+      - generic [ref=f1e117]:
+        - heading "13. Reclamaciones y controversias" [level=2] [ref=f1e118]
+        - paragraph [ref=f1e119]: Puedes presentar una reclamación indicando identidad, teléfono o correo de la cuenta, referencia de operación, descripción y evidencias. La plataforma puede generar una referencia y un plazo objetivo de respuesta; el objetivo operativo actual es de 15 días, sin perjuicio de los plazos legales aplicables.
+        - paragraph [ref=f1e120]: Intentaremos resolver la controversia de forma amistosa. Cuando proceda, podrás acudir al mecanismo de mediación, autoridad de consumo, BEAC, COBAC, autoridad nacional o tribunal competente conforme al marco aplicable.
+      - generic [ref=f1e122]:
+        - heading "14. Legislación y contacto" [level=2] [ref=f1e123]
+        - paragraph [ref=f1e124]: Estas condiciones se interpretan de acuerdo con las normas imperativas de Guinea Ecuatorial y el marco CEMAC aplicable, incluidos los reglamentos sobre servicios y sistemas de pago, protección del consumidor financiero, prevención del blanqueo y normativa cambiaria.
+        - paragraph [ref=f1e125]: "Consultas y reclamaciones: soporte@fondoseg.com. La identificación societaria, domicilio contractual y datos de licencia del proveedor responsable deben constar en el contrato comercial o documentación de alta aplicable a cada cliente."
+      - generic [ref=f1e126]:
+        - heading "Referencias regulatorias oficiales" [level=2] [ref=f1e127]
+        - paragraph [ref=f1e128]: Marco consultado para la redacción. La aplicabilidad concreta debe confirmarse con asesoría jurídica local.
+        - generic [ref=f1e129]:
+          - link "Reglamentos COBAC — BEAC" [ref=f1e130] [cursor=pointer]:
+            - /url: https://www.beac.int/supervision-bancaire/reglements-de-cobac/
+          - link "Sistemas de pago — BEAC" [ref=f1e133] [cursor=pointer]:
+            - /url: https://www.beac.int/systemes-paiement/instructions-circulaires-reglements/
+          - link "Regulación de cambios — BEAC" [ref=f1e136] [cursor=pointer]:
+            - /url: https://www.beac.int/p-des-changes/reglements/
+      - generic [ref=f1e139]:
+        - paragraph [ref=f1e140]: ¿Tienes dudas sobre este documento?
+        - link "soporte@fondoseg.com" [ref=f1e141] [cursor=pointer]:
+          - /url: mailto:soporte@fondoseg.com

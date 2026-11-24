@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from '@/components/ui/hugeicons';
@@ -7,7 +8,7 @@ import { DashboardLogo } from '@/components/layout/dashboard-logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { FadeIn, FadeInRight, StaggerContainer, StaggerItem } from '@/components/marketing/motion-elements';
+import { FadeIn, ScaleIn, StaggerContainer, StaggerItem } from '@/components/marketing/motion-elements';
 import { legalDocuments } from '@/lib/legal-content';
 import { marketingPages, type MarketingPageSlug } from '@/lib/marketing-content';
 
@@ -33,22 +34,23 @@ export default async function MarketingContentPage({ params }: { params: Promise
   return <main className="info-page detailed-info-page">
     <PublicHeader />
     <section className="info-hero detailed-info-hero">
-      <FadeIn><div className="info-copy">
+      {/* Primera pantalla: entra con CSS (`.public-enter`), sin esperar a la hidratación. */}
+      <div className="info-copy public-enter">
         <span>{page.eyebrow}</span>
         <h1>{page.title}</h1>
         <p>{page.description}</p>
         <Button asChild variant="brand" size="xl" className="btn-primary"><Link href={page.destination}>{page.cta}<ArrowRight /></Link></Button>
-      </div></FadeIn>
-      <FadeInRight><Card asChild><article className="info-panel">
+      </div>
+      <Card asChild><article className="info-panel public-enter" style={{ '--enter-delay': '140ms' } as CSSProperties}>
         <h2>Disponible actualmente</h2>
         {page.points.map((point) => <p key={point}><CheckCircle2 />{point}</p>)}
-      </article></Card></FadeInRight>
+      </article></Card>
     </section>
 
     <section className="info-capabilities">
       <FadeIn><div className="info-section-heading"><p>QUÉ PUEDES HACER</p><h2>Explora las funciones</h2><span>Conoce las herramientas disponibles y elige las que mejor se adaptan a ti.</span></div></FadeIn>
       <StaggerContainer><div className="info-capability-grid">
-        {page.sections.map((section, index) => <StaggerItem key={section.title}><Card asChild><article className="info-capability-card">
+        {page.sections.map((section, index) => <StaggerItem key={section.title} from="scale"><Card asChild><article className="info-capability-card">
           <div className="info-card-number">{String(index + 1).padStart(2, '0')}</div>
           <h3>{section.title}</h3>
           <p>{section.description}</p>
@@ -58,18 +60,18 @@ export default async function MarketingContentPage({ params }: { params: Promise
     </section>
 
     <FadeIn><Card asChild interactive={false}><section className="info-note"><div><h2>Alcance de esta página</h2><p>{page.note}</p></div></section></Card></FadeIn>
-    <FadeIn><Card asChild interactive={false}><section className="info-final-cta"><div><p>FondosEG</p><h2>Continúa desde la función correspondiente</h2></div><Button asChild variant="brand" size="xl" className="btn-primary"><Link href={page.destination}>{page.cta}<ArrowRight /></Link></Button></section></Card></FadeIn>
+    <ScaleIn><Card asChild interactive={false}><section className="info-final-cta"><div><p>FondosEG</p><h2>Continúa desde la función correspondiente</h2></div><Button asChild variant="brand" size="xl" className="btn-primary"><Link href={page.destination}>{page.cta}<ArrowRight /></Link></Button></section></Card></ScaleIn>
   </main>;
 }
 
 function PublicHeader() {
-  return <header className="info-header"><Link href="/"><DashboardLogo size="md" labelClassName="text-xl md:text-2xl" /></Link><div><ThemeToggle /><Button asChild variant="outline" size="lg" className="info-back"><Link href="/"><ArrowLeft /> Volver al inicio</Link></Button></div></header>;
+  return <header className="info-header public-enter"><Link href="/"><DashboardLogo size="md" labelClassName="text-xl md:text-2xl" /></Link><div><ThemeToggle /><Button asChild variant="outline" size="lg" className="info-back"><Link href="/"><ArrowLeft /> Volver al inicio</Link></Button></div></header>;
 }
 
 function LegalPage({ document }: { document: (typeof legalDocuments)[keyof typeof legalDocuments] }) {
   return <main className="legal-page">
     <PublicHeader />
-    <FadeIn><section className="legal-hero"><span>{document.label}</span><h1>{document.title}</h1><p>{document.summary}</p><small>Vigente desde el {document.effectiveDate} · Versión 1.0</small></section></FadeIn>
+    <section className="legal-hero public-enter"><span>{document.label}</span><h1>{document.title}</h1><p>{document.summary}</p><small>Vigente desde el {document.effectiveDate} · Versión 1.0</small></section>
     <FadeIn><div className="legal-layout">
       <Card asChild interactive={false}><aside><p>Contenido</p>{document.sections.map((section, index) => <a key={section.title} href={`#seccion-${index + 1}`}>{section.title}</a>)}</aside></Card>
       <Card asChild interactive={false}><article className="legal-document">

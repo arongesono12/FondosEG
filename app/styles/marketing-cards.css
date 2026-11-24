@@ -1,120 +1,240 @@
 /* =========================================================================
-   MARKETING CARDS — Sistema unificado de tarjetas para landing e info
+   MARKETING CARDS — Las tarjetas del dashboard en las páginas públicas
+   -------------------------------------------------------------------------
+   Landing, páginas informativas, documentos legales y documentación usan la
+   misma tarjeta que `DashboardCard`: tinta opaca, borde blanco translúcido,
+   26px de radio, sin sombra ni desenfoque, y en hover sólo cambia el borde
+   hacia la marca. Igual en tema claro y oscuro.
+
+   Dentro de la tarjeta se redefinen los tokens de color (como hace
+   dashboard-system.css con `.dashboard-public-page .app-card`) para que el
+   texto, los `text-muted-foreground` de Tailwind y los iconos se lean sobre
+   la tinta. Las reglas van con `!important` y prefijo de página porque
+   system-surfaces.css pinta `.app-card` (la `<Card>` de las páginas info y
+   legales) con `!important`.
    ========================================================================= */
 
-.stat-card, .feature-card, .role-card, .trust-card, .testimonial,
-.info-panel, .info-note, .legal-layout > aside, .legal-document, .legal-notice, .legal-sources a {
-  position: relative; border: 1px solid var(--marketing-card-border);
-  border-radius: var(--marketing-card-radius); background: var(--marketing-card-bg);
-  box-shadow: var(--marketing-card-shadow); backdrop-filter: none; -webkit-backdrop-filter: none;
+/* Tokens de color sobre tinta: tarjetas y superficies anidadas. */
+.public-card,
+.public-inset,
+.landing-root :is(.feature-card, .trust-card, .role-card, .role-detail-card, .cta-section),
+:is(.info-page, .legal-page) :is(.info-panel, .info-note, .info-capability-card, .info-final-cta, .legal-document),
+.legal-page .legal-layout > aside {
+  --background: var(--marketing-ink);
+  --foreground: var(--marketing-on-ink);
+  --card: var(--marketing-ink);
+  --card-foreground: var(--marketing-on-ink);
+  --surface-fg: var(--marketing-on-ink);
+  --muted: var(--marketing-ink-tint);
+  --muted-foreground: var(--marketing-ink-muted);
+  --secondary: var(--marketing-ink-tint);
+  --secondary-foreground: var(--marketing-on-ink);
+  --accent: var(--marketing-ink-tint);
+  --accent-foreground: var(--marketing-on-ink);
+  --border: var(--marketing-card-border);
+  --input: var(--marketing-card-border);
+  --app-card-border: var(--marketing-card-border);
+  --chart-2: var(--marketing-on-ink);
+  --chart-3: var(--marketing-ink-accent);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  color-scheme: dark;
+  color: var(--marketing-on-ink);
 }
 
-.role-card, .legal-sources a {
-  transition: transform .18s ease-out, border-color .18s ease-out, box-shadow .18s ease-out;
+/* Superficie de la tarjeta. Sin `position`: el índice legal es `sticky` y
+   las tarjetas de código de la documentación van en `absolute`. */
+.public-card,
+.landing-root :is(.feature-card, .trust-card, .role-card, .role-detail-card, .cta-section),
+:is(.info-page, .legal-page) :is(.info-panel, .info-note, .info-capability-card, .info-final-cta, .legal-document),
+.legal-page .legal-layout > aside {
+  border: 1px solid var(--marketing-card-border) !important;
+  border-radius: var(--marketing-card-radius) !important;
+  background: var(--marketing-card-bg) !important;
+  box-shadow: var(--marketing-card-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Variante `nested` de DashboardCard: bloques más pequeños, radio de 20px. */
+.public-card--nested { --marketing-card-radius: 20px; }
+
+/* Superficies anidadas: el «inset» del dashboard (tinta aclarada). */
+.public-inset,
+.legal-page .legal-notice,
+.legal-page .legal-sources a,
+.legal-page .legal-document > footer {
+  border: 1px solid var(--marketing-card-border) !important;
+  border-radius: 18px !important;
+  background: var(--marketing-ink-inset) !important;
+  box-shadow: none !important;
+}
+
+/* `<Card>` añade `.app-card`, cuyo hover genérico (system-surfaces.css) da
+   sombra y borde de marca. Las superficies de lectura no reaccionan al ratón. */
+:is(.info-page, .legal-page) .app-card:hover { box-shadow: none !important; }
+:is(.info-page, .legal-page) :is(.info-note, .info-final-cta, .legal-document, .legal-notice, .legal-layout > aside):hover {
+  border-color: var(--marketing-card-border) !important;
+  box-shadow: none !important;
+}
+
+/* Hover de `.dashboard-card-interactive`: sólo el borde va hacia la marca. */
+.public-card,
+.landing-root :is(.feature-card, .role-card),
+:is(.info-page, .legal-page) :is(.info-panel, .info-capability-card),
+.legal-page .legal-sources a {
+  transition: border-color .18s ease, background-color .18s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .role-card:hover, .legal-sources a:hover {
-    z-index: 2; border-color: color-mix(in srgb, var(--primary) 38%, var(--app-card-border));
-    box-shadow: var(--marketing-card-shadow-hover); transform: translateY(-2px);
+  .public-card-interactive:hover,
+  .landing-root :is(.feature-card, .role-card):hover,
+  :is(.info-page, .legal-page) :is(.info-panel, .info-capability-card):hover,
+  .legal-page .legal-sources a:hover {
+    border-color: var(--marketing-card-border-hover) !important;
+    box-shadow: none !important;
   }
-  .feature-card > a:hover svg { transform: translateX(3px); }
+  .feature-card > a:hover svg,
+  .role-card:hover strong svg { transform: translateX(3px); }
 }
 
-.role-card:focus-visible, .legal-sources a:focus-visible {
-  outline: 2px solid var(--ring); outline-offset: 3px;
+.landing-root .role-card:focus-visible,
+.legal-page .legal-sources a:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
 }
 
-.stat-card::before, .feature-card::before, .role-card::before, .trust-card::before,
-.testimonial::before, .info-panel::before, .info-note::before, .legal-document::before { content: none; }
+/* Icono en esquina: el botón blanco de las tarjetas de indicador del dashboard. */
+.public-icon-tile,
+.feature-card .icon-box {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--marketing-ink);
+}
+.public-icon-tile svg,
+.feature-card .icon-box svg { width: 20px; height: 20px; }
 
-.stat-card > *, .feature-card > *, .trust-card > *, .testimonial > *,
-.info-panel > *, .info-note > *, .legal-document > * { position: relative; z-index: 1; }
-
-.stat-card { display: flex; min-height: 118px; align-items: center; gap: 16px; padding: 20px 24px; }
-.stat-card > div:last-child { min-width: 0; }
-.stat-card strong { display: block; color: var(--surface-fg); font-size: 26px; line-height: 1.15; letter-spacing: -.025em; }
-.stat-card p { margin-top: 5px; color: var(--muted-foreground); font-size: 12px; line-height: 1.45; }
-
+/* Feature cards */
 .feature-card { display: flex; width: 100%; height: 100%; min-height: 286px; flex-direction: column; align-items: flex-start; padding: 24px; }
-.feature-card h3 { margin-top: 20px; color: var(--surface-fg); font-size: 18px; line-height: 1.18; white-space: pre-line; }
-.feature-card p { margin-top: 12px; color: var(--muted-foreground); font-size: 13px; line-height: 1.65; }
-.feature-card > a { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 20px; color: var(--primary); font-size: 12px; }
-.feature-card > a.blue { color: var(--chart-2); }
-.feature-card > a.green { color: var(--chart-3); }
-.feature-card > a.purple { color: var(--chart-5); }
+.feature-card h3 { margin-top: 22px; color: var(--marketing-on-ink); font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; white-space: pre-line; }
+.feature-card p { margin-top: 12px; color: var(--marketing-ink-muted); font-size: 13px; line-height: 1.65; }
+.feature-card > a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-top: auto; padding-top: 14px; color: var(--marketing-ink-accent); font-size: 13px; font-weight: 600; }
 .feature-card > a svg { width: 15px; height: 15px; transition: transform .2s ease; }
 
-.trust-card { display: flex; width: 100%; height: 100%; min-height: 150px; gap: 14px; padding: 20px; }
-.trust-card > div { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border-radius: 13px; background:var(--accent); color:var(--primary); }
-.trust-card > div svg { width: 21px; height: 21px; }
-.trust-grid > *:nth-child(1) .trust-card > div { color:var(--chart-2);background:color-mix(in srgb,var(--chart-2) 13%,var(--surface)); }
-.trust-grid > *:nth-child(2) .trust-card > div { color:#8b9ec7;background:rgba(59,88,145,.18); }
-.trust-grid > *:nth-child(3) .trust-card > div { color:var(--chart-3);background:color-mix(in srgb,var(--chart-3) 13%,var(--surface)); }
-.trust-grid > *:nth-child(4) .trust-card > div { color:var(--chart-2);background:color-mix(in srgb,var(--chart-2) 13%,var(--surface)); }
-.trust-card h3 { color: var(--surface-fg); font-size: 16px; line-height: 1.25; white-space: pre-line; }
-.trust-card p { margin-top: 9px; color: var(--muted-foreground); font-size: 12px; line-height: 1.65; }
+/* Trust cards: icono sobre el tinte translúcido de los tiles del dashboard. */
+.trust-card { display: flex; width: 100%; height: 100%; min-height: 150px; gap: 14px; padding: 22px; }
+.trust-card > div { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border-radius: 12px; background: var(--marketing-ink-tint); color: var(--marketing-on-ink); }
+.trust-card > div svg { width: 20px; height: 20px; }
+.trust-grid > *:first-child .trust-card > div { background: var(--marketing-brand); color: #fff; }
+.trust-card h3 { color: var(--marketing-on-ink); font-size: 16px; font-weight: 600; line-height: 1.25; white-space: pre-line; }
+.trust-card p { margin-top: 9px; color: var(--marketing-ink-muted); font-size: 12px; line-height: 1.65; }
 
-.testimonial { display: flex; width: 100%; height: 100%; min-height: 180px; gap: 18px; padding: 24px; }
-.testimonial > svg { width: 30px; height: 30px; flex: none; color: var(--primary); opacity: .7; }
-.testimonial > svg.blue { color: var(--chart-2); }
-.testimonial > div { display: flex; min-width: 0; flex-direction: column; }
-.testimonial > div > p { color: var(--surface-fg); font-size: 14px; line-height: 1.8; }
-.testimonial footer { display: flex; align-items: center; gap: 11px; margin-top: auto; padding-top: 22px; }
-.testimonial footer > span { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: var(--accent); color: var(--primary); }
-.testimonial footer div { display: grid; gap: 2px; }
-.testimonial footer strong { font-size: 12px; }
-.testimonial footer small { color: var(--muted-foreground); font-size: 12px; }
-
-/* Role accent stripes */
-.role-1 { border-color:rgba(236,22,116,.55);background:linear-gradient(100deg,color-mix(in srgb,#ec1674 12%,var(--surface)),var(--surface) 72%);box-shadow:inset 2px 0 0 #ec1674; }
-.role-2 { border-color:rgba(14,165,233,.52);background:linear-gradient(100deg,color-mix(in srgb,#0ea5e9 12%,var(--surface)),var(--surface) 72%);box-shadow:inset 2px 0 0 #0ea5e9; }
-.role-3 { border-color:rgba(168,85,247,.52);background:linear-gradient(100deg,color-mix(in srgb,#a855f7 12%,var(--surface)),var(--surface) 72%);box-shadow:inset 2px 0 0 #a855f7; }
-.dark .role-1 { border-color:rgba(236,22,116,.8);background:linear-gradient(100deg,rgba(86,9,51,.58),#07101f 72%); }
-.dark .role-2 { border-color:rgba(14,165,233,.72);background:linear-gradient(100deg,rgba(3,52,91,.62),#07101f 72%); }
-.dark .role-3 { border-color:rgba(168,85,247,.72);background:linear-gradient(100deg,rgba(57,17,91,.58),#07101f 72%); }
-
+/* Role cards */
 .role-grid-item { display: flex; min-width: 0; }
-.role-card { display: flex; width: 100%; min-height: 220px; padding: 24px 22px; }
+/* `clip` con 1px de margen deja ver el brillo de borde del Spotlight, que
+   pisa el borde de la tarjeta; sin soporte se queda en `hidden`. */
+.role-card { position: relative; display: flex; width: 100%; min-height: 220px; padding: 26px 24px; overflow: hidden; overflow: clip; overflow-clip-margin: 1px; }
 .role-card-content { position: relative; z-index: 2; display: flex; min-height: 100%; max-width: 270px; flex-direction: column; align-items: flex-start; }
-.role-card p { position: static; z-index: auto; }
-.role-card strong { position: static; margin-top: auto; padding-top: 20px; }
-.role-1 strong{color:#ff4ba0}.role-2 strong{color:#38bdf8}.role-3 strong{color:#c084fc}
-.role-art { position:absolute;z-index:1;right:22px;bottom:12px;display:grid;width:112px;height:112px;place-items:center;border:1px solid currentColor;border-radius:24px;opacity:.28;transform:rotate(-5deg);pointer-events:none; }
-.role-art svg{width:58px;height:58px}
-.role-1 .role-art{color:#ec1674}.role-2 .role-art{color:#0ea5e9}.role-3 .role-art{color:#a855f7}
+.role-card h3 { color: var(--marketing-on-ink); font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+.role-card p { margin-top: 10px; color: var(--marketing-ink-muted); font-size: 13px; line-height: 1.6; }
+.role-card strong { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 20px; color: var(--marketing-ink-accent); font-size: 13px; font-weight: 600; }
+.role-card strong svg { width: 15px; height: 15px; transition: transform .2s ease; }
+.role-art { position: absolute; z-index: 1; right: 22px; bottom: 18px; display: grid; width: 104px; height: 104px; place-items: center; border: 1px solid var(--marketing-card-border); border-radius: 24px; background: var(--marketing-ink-tint); color: var(--marketing-on-ink); opacity: .55; transform: rotate(-5deg); pointer-events: none; }
+.role-art svg { width: 48px; height: 48px; }
 
-/* Stat icons */
-.stat-icon {
-  display: grid; width: 60px; height: 60px; flex: none; place-items: center; border:1px solid currentColor;border-radius:50%;color: var(--primary);
-  background: color-mix(in srgb, currentColor 18%, var(--surface));
-  box-shadow:none;
+/* Botón blanco sobre tinta: `.overview-detail-action` del dashboard. */
+.public-ink-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px; border-radius: var(--app-control-radius);
+  background: #fff; color: var(--marketing-ink); font-size: 14px; font-weight: 600;
+  transition: background-color .18s ease, transform 160ms cubic-bezier(.23, 1, .32, 1);
 }
-.stat-icon svg { width: 22px; height: 22px; }
-.stat-icon.blue { color: var(--chart-2); }
-.stat-icon.green { color: var(--chart-3); }
-.stat-icon.purple { color: var(--chart-5); }
-.stat-icon.pink { color: var(--chart-1); }
-.stat-card::before { opacity: .34; }
-.dark .stat-card::before { opacity: .22; }
-.stat-card:hover .stat-icon { box-shadow: none; }
+.public-ink-button:hover { background: #e2e8f0; }
+.public-ink-button:active:not(:focus-visible) { transform: scale(.97); }
+.public-ink-button svg { width: 16px; height: 16px; }
 
-/* Feature card icons */
-.feature-card .icon-box {
-  display: grid; width: 54px; height: 54px; flex: none; place-items: center; border:1px solid currentColor;border-radius:14px;color: var(--primary);
-  background: color-mix(in srgb, currentColor 16%, var(--surface));
-  box-shadow:none;
+/* CTA: la bandeja de operaciones del dashboard (28px de radio). */
+.landing-root .cta-section { position: relative; border-radius: 28px !important; }
+
+/* -------------------------------------------------------------------------
+   Efectos de 21st.dev (components/marketing/card-effects.tsx)
+   -------------------------------------------------------------------------
+   Spotlight: una luz de marca muy tenue sigue al puntero bajo el contenido y
+   enciende el tramo de borde más cercano. La tarjeta no cambia: misma tinta,
+   mismo borde, mismo radio. Sólo con ratón (en táctil no hay hover).
+   ------------------------------------------------------------------------- */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(320px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%);
+  transition: opacity .3s ease;
 }
-.feature-card .icon-box svg { width: 23px; height: 23px; }
-.feature-card .icon-box.blue { color: var(--chart-2); }
-.feature-card .icon-box.green { color: var(--chart-3); }
-.feature-card .icon-box.purple { color: var(--chart-5); }
-.feature-card .icon-box.pink { color: var(--chart-1); }
-.feature-card::before { opacity: .3; }
-.dark .feature-card::before { opacity: .2; }
-.feature-card:hover .icon-box { box-shadow: none; }
+/* Anillo de 1px sobre el borde: dos máscaras, una recortada al contenido;
+   «exclude» deja sólo el relleno, que es el anillo. */
+.spotlight-ring {
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(320px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), color-mix(in oklab, var(--primary) 70%, transparent), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight:is(:hover, :focus-within) > .spotlight-light { opacity: 1; }
+}
+
+/* Border Beam: un haz de luz de marca recorre el borde de la bandeja CTA. */
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes border-beam-spin { to { --beam-angle: 360deg; } }
+.border-beam {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(var(--beam-angle), transparent 0% 35%, var(--marketing-ink-accent) 50%, #ec4899 65%, transparent 80% 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: border-beam-spin 10s linear infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .stat-card, .feature-card, .role-card, .trust-card, .testimonial,
-  .info-panel, .info-note, .legal-sources a { transition: none; }
+  .spotlight-light { transition: none; }
+  .border-beam { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-card,
+  .landing-root :is(.feature-card, .role-card),
+  :is(.info-page, .legal-page) :is(.info-panel, .info-capability-card),
+  .legal-page .legal-sources a,
+  .feature-card > a svg,
+  .role-card strong svg { transition: none; }
 }
