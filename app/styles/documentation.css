@@ -1,102 +1,74 @@
-/* =========================================================================
-   DOCUMENTACIÓN API — mismo lenguaje que el dashboard
-   -------------------------------------------------------------------------
-   La página sigue el tema (claro u oscuro) con el fondo liso del panel y
-   todos sus bloques son tarjetas de tinta (`.public-card`, `.public-inset`,
-   marketing-cards.css). Antes forzaba un lienzo oscuro propio.
-   ========================================================================= */
+/* La guía comparte la portada editorial del sitio y conserva su propio índice. */
 .documentation-page {
-  color-scheme: light;
-  color: var(--foreground);
-  /* `clip` y no `hidden`: `hidden` convierte la página en contenedor de
-     desplazamiento y la cabecera y el índice dejaban de ser `sticky`. */
-  overflow-x: hidden;
-  overflow-x: clip;
+  --documentation-nav-height: 73px;
+  --documentation-index-height: 50px;
 }
 
-.dark .documentation-page { color-scheme: dark; }
+html:has(.landing-root .documentation-page) { scroll-padding-top: 90px; }
 
-.documentation-shell,
-.documentation-layout {
-  background: var(--background);
+.documentation-headline {
+  max-width: 980px;
+  margin-top: 20px;
+  text-wrap: balance;
 }
 
-.documentation-header {
-  border-bottom: 1px solid var(--surface-border);
-  background: var(--background);
+.documentation-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
 }
 
-/* `.btn-primary` y `.hero-pill` (landing.css) fijan `display`; en móvil se ocultan. */
-.documentation-header :is(.documentation-cta, .documentation-status) { display: none; }
-.documentation-header .documentation-cta { min-height: 44px; }
-@media (min-width: 640px) {
-  .documentation-header :is(.documentation-cta, .documentation-status) { display: inline-flex; }
-}
+.documentation-terminal { min-width: 0; text-align: start; }
+.documentation-terminal .lp-hero-card-front > .public-card { box-shadow: none !important; }
+.documentation-terminal .lp-hero-card-foot a { flex-shrink: 0; }
 
-/* El control de tema es el interruptor compartido (theme-switch.css). */
-
-.documentation-sidebar {
-  border-right: 1px solid var(--surface-border);
-  background: var(--background);
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--foreground) 20%, transparent) transparent;
-}
-
-.documentation-sidebar::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
-
-/* La cabecera fija mide 68px: sin este margen, saltar a un ancla o tabular
-   dejaba el título o el foco tapados debajo de ella (WCAG 2.2 SC 2.4.11). */
-html:has(.documentation-page) {
-  scroll-padding-top: 80px;
-}
-
-.documentation-hero {
-  border-bottom: 1px solid var(--surface-border);
-}
-
-.documentation-hero-grid-pattern {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: linear-gradient(to bottom, #000 0, transparent 85%);
-}
-
-.documentation-hero-copy h1 {
-  color: var(--foreground);
-  font-weight: 600;
-}
-
-/* Etiquetas de capacidades: píldoras de tinta como los chips del dashboard. */
-.documentation-chip {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px;
-  border: 1px solid #ffffff25;
-  border-radius: var(--app-control-radius);
+.documentation-proof {
   background: var(--marketing-ink);
   color: var(--marketing-on-ink);
-  font-size: 13px;
-  font-weight: 500;
 }
 
-.documentation-chip svg {
-  width: 16px;
-  height: 16px;
-  color: var(--marketing-ink-accent);
+.documentation-proof ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-/* Separación entre secciones de contenido. */
-.documentation-sections > * + * {
-  border-top: 1px solid var(--surface-border);
+.documentation-proof li {
+  display: grid;
+  gap: 8px;
+  padding: clamp(16px, 3vw, 34px);
 }
 
-/* Selector de lenguaje: la bandeja de pestañas de operaciones del dashboard. */
+.documentation-proof li + li { border-inline-start: 1px solid var(--marketing-ink-tint); }
+.documentation-proof strong { font-size: clamp(17px, 2.4vw, 26px); font-weight: 600; letter-spacing: -.025em; }
+.documentation-proof span { color: var(--marketing-ink-muted); font-size: 14px; }
+
+.documentation-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+.documentation-index-bar, .documentation-backdrop { display: none; }
+
+.documentation-sidebar {
+  position: sticky;
+  top: var(--documentation-nav-height);
+  align-self: start;
+  max-height: calc(100dvh - var(--documentation-nav-height));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-inline-end: 1px solid var(--marketing-grid-line);
+  background: var(--marketing-editorial-bg);
+}
+
+.documentation-sections > * + * { border-top: 1px solid var(--marketing-grid-line); }
+.documentation-section-heading h2 { font-weight: 500; letter-spacing: var(--marketing-heading-tracking); text-wrap: balance; }
+.documentation-next-step {
+  border-radius: var(--marketing-card-radius);
+  background: var(--marketing-rose);
+  color: var(--marketing-on-rose);
+}
+
+.documentation-sections :is(pre, code) { max-width: 100%; }
+.documentation-sections #webhooks .public-inset code { overflow-wrap: anywhere; }
+
 .documentation-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -140,168 +112,50 @@ html:has(.documentation-page) {
 
 .documentation-accent { color: var(--marketing-ink-accent); }
 
-.documentation-hero-copy {
-  padding-top: 56px;
-}
-
-.documentation-hero-visual {
-  display: none;
-}
-
-.documentation-proof-grid {
-  margin-top: 40px;
-}
-
-.documentation-code-card {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-@media (min-width: 1024px) {
-  /* Alturas de la composición de escritorio. Fuera de este bloque dejaban
-     753px de héroe en una tableta, casi toda la pantalla vacía. */
-  .documentation-hero {
-    min-height: 753px;
-  }
-
-  .documentation-hero-grid {
-    min-height: 704px;
-  }
-
-  .documentation-sidebar {
-    overflow-y: auto;
-  }
-
-  .documentation-hero-copy {
-    padding-top: 72px;
-  }
-}
-
-@media (min-width: 1360px) {
-  .documentation-hero {
-    padding-right: 40px;
-    padding-left: 40px;
-  }
-
-  .documentation-hero-grid {
-    display: grid;
-    grid-template-columns: minmax(390px, .85fr) minmax(480px, 1.15fr);
-    grid-template-rows: 589px 120px;
-    column-gap: 24px;
-  }
-
-  .documentation-hero-copy {
-    grid-column: 1;
-    grid-row: 1;
-    padding-top: 76px;
-  }
-
-  .documentation-hero-copy h1 {
-    font-size: 42px;
-  }
-
-  .documentation-hero-visual {
-    display: block;
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .documentation-proof-grid {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: min(100%, 1048px);
-    margin-top: 0;
-  }
-}
-
-@media (min-width: 1720px) {
-  .documentation-layout {
-    grid-template-columns: 222px minmax(0, 1fr);
-    padding-left: max(0px, calc((100vw - 1470px) / 2));
-  }
-
-  .documentation-sidebar {
-    padding-right: 12px;
-    padding-left: 12px;
-  }
-
-  .documentation-hero {
-    padding-right: 56px;
-    padding-left: 56px;
-  }
-
-  .documentation-hero-grid {
-    grid-template-columns: 680px minmax(0, 1fr);
-    column-gap: 10px;
-  }
-
-  .documentation-hero-copy {
-    padding-top: 86px;
-  }
-
-  .documentation-hero-copy h1 {
-    font-size: 46px;
-  }
-
-  .documentation-hero-copy > p {
-    font-size: 17px;
-    line-height: 2;
-  }
-
-  .documentation-hero-visual {
-    transform: translateX(-48px);
-  }
-
-  .documentation-code-stage {
-    width: calc(100% + 40px);
-  }
-}
-
 @media (max-width: 1023.98px) {
-  .documentation-layout {
-    display: block;
+  html:has(.landing-root .documentation-page) { scroll-padding-top: 140px; }
+  .documentation-layout { grid-template-columns: minmax(0, 1fr); }
+  .documentation-index-bar {
+    position: sticky;
+    top: var(--documentation-nav-height);
+    z-index: 44;
+    display: flex;
+    height: var(--documentation-index-height);
+    align-items: center;
+    padding-inline: var(--lp-gutter);
+    border-bottom: 1px solid var(--marketing-grid-line);
+    background: var(--marketing-editorial-bg);
   }
 
   .documentation-sidebar {
     position: fixed;
-    inset: 68px 0 auto 0;
-    z-index: 45;
-    /* `dvh` con reserva en `vh`: en iOS 100vh incluye la barra del
-       navegador y el final del menú quedaba fuera de la pantalla. */
-    max-height: calc(100vh - 68px);
-    max-height: calc(100dvh - 68px);
-    overflow-y: auto;
+    inset: calc(var(--documentation-nav-height) + var(--documentation-index-height)) 0 auto;
+    z-index: 46;
+    display: none;
+    max-height: calc(100dvh - var(--documentation-nav-height) - var(--documentation-index-height));
     overscroll-behavior: contain;
-    border-bottom: 1px solid var(--surface-border);
   }
 
-  /* Velo bajo el menú móvil: cierra al tocar fuera. Misma capa que la barra
-     lateral pero antes en el DOM, así que queda justo por debajo de ella. */
+  .documentation-sidebar.is-open { display: block; }
+
   .documentation-backdrop {
     position: fixed;
-    inset: 68px 0 0 0;
+    inset: calc(var(--documentation-nav-height) + var(--documentation-index-height)) 0 0;
     z-index: 45;
+    display: block;
     background: rgb(2 6 23 / .6);
   }
 }
 
-@media (min-width: 1024px) {
-  .documentation-backdrop {
-    display: none;
-  }
+@media (max-width: 860px) {
+  .documentation-page { --documentation-nav-height: 65px; }
 }
 
-@media (max-width: 639.98px) {
-  .documentation-hero {
-    min-height: auto;
-    padding-bottom: 48px;
-  }
-
-  .documentation-hero-grid {
-    min-height: 0;
-  }
-
-  .documentation-hero-copy {
-    padding-top: 44px;
+@media (max-width: 560px) {
+  .documentation-proof ul { grid-template-columns: minmax(0, 1fr); }
+  .documentation-proof li { padding-inline: 0; }
+  .documentation-proof li + li {
+    border-inline-start: 0;
+    border-top: 1px solid var(--marketing-ink-tint);
   }
 }

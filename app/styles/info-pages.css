@@ -44,6 +44,14 @@
 .info-copy > .btn-primary { margin-top: 30px; }
 
 .info-panel { padding: 34px; }
+.info-panel-portrait {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 22px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.info-panel-portrait img { object-fit: cover; object-position: center top; }
 .info-panel h2 { margin: 0 0 10px; font-size: 23px; font-weight: 600; }
 .info-panel > p { padding: 15px 0; display: flex; align-items: flex-start; gap: 10px; border-top: 1px solid var(--marketing-card-border); color: var(--muted-foreground); font-size: 13px; line-height: 1.55; }
 .info-panel > p svg { width: 18px; flex: none; color: var(--state-success); }

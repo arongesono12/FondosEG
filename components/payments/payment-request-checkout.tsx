@@ -103,8 +103,8 @@ export function PaymentRequestCheckout(props: PaymentRequestCheckoutProps) {
   }, [returnHref, secondsLeft]);
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background px-4 py-10">
-      <div className="app-card w-full max-w-md p-6 sm:p-8">
+    <main className="product-transaction-page flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="app-card product-transaction-card w-full max-w-md p-6 sm:p-8">
         <DashboardLogo size="lg" className="justify-center mb-6" iconClassName="h-12 w-12 rounded-full" labelClassName="text-3xl" />
 
         <p className="text-center text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">Solicitud de pago</p>

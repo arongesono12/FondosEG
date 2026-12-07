@@ -25,6 +25,7 @@ export default async function WalletLinkPage({ params }: { params: Promise<{ id:
     return (
       <ErrorScreen
         badge="404"
+        artwork="vinculo"
         title="Enlace no disponible"
         description="Este enlace para vincular tu billetera no existe, ya se usó o ha caducado. Vuelve a la aplicación e inténtalo otra vez."
         actions={[{ href: '/dashboard', label: 'Ir a mi billetera' }]}

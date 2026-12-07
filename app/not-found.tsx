@@ -1,15 +1,19 @@
 import { ErrorScreen } from '@/components/layout/error-screen';
+import { PublicMarketingLayout } from '@/components/marketing/landing-page';
 
 export default function NotFound() {
   return (
-    <ErrorScreen
-      badge="404"
-      title="Página no encontrada"
-      description="La ruta que intentas abrir no existe o fue movida. Verifica la URL o vuelve al panel principal."
-      actions={[
-        { href: '/dashboard', label: 'Ir al dashboard' },
-        { href: '/login', label: 'Ir a login', variant: 'outline' },
-      ]}
-    />
+    <PublicMarketingLayout>
+      <ErrorScreen
+        badge="404"
+        showBrand={false}
+        title="Página no encontrada"
+        description="La página que buscas no existe o cambió de dirección. Revisa el enlace o vuelve al inicio."
+        actions={[
+          { href: '/', label: 'Volver al inicio' },
+          { href: '/landing/soporte', label: 'Ver opciones de soporte', variant: 'outline' },
+        ]}
+      />
+    </PublicMarketingLayout>
   );
 }

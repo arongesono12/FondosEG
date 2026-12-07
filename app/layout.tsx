@@ -2,17 +2,13 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { ClerkProvider } from "@clerk/nextjs";
 import { esES } from "@clerk/localizations";
+import { brandAssets, brandMark } from "@/lib/brand";
 import { clerkAppearance } from "@/lib/clerk-appearance";
-import "@fontsource/poppins/400.css";
-import "@fontsource/poppins/500.css";
-import "@fontsource/poppins/600.css";
-import "@fontsource/poppins/700.css";
-import "@fontsource/poppins/800.css";
-import "@fontsource/poppins/900.css";
 import "@fontsource/plus-jakarta-sans/400.css";
 import "@fontsource/plus-jakarta-sans/500.css";
 import "@fontsource/plus-jakarta-sans/600.css";
 import "@fontsource/plus-jakarta-sans/700.css";
+import "@fontsource/plus-jakarta-sans/800.css";
 import "./globals.css";
 
 import { ThemeProvider, themeScript } from "@/components/theme-provider";
@@ -20,16 +16,13 @@ import { ThemeProvider, themeScript } from "@/components/theme-provider";
 export const metadata: Metadata = {
   title: "FondosEG - Gestión de Envíos de Dinero",
   description: "Plataforma profesional para gestionar envíos de dinero entre personas a través de gestores",
-  manifest: "/logo%20F/manifest.json?v=lfondoseg",
+  manifest: `${brandAssets}/site.webmanifest?v=wallet`,
   icons: {
-    // Derivados reducidos del logotipo (LFondosEG.png pesa 541 KB y el
-    // navegador lo descargaba entero como favicon).
     icon: [
-      { url: "/logo%20fondosEG/LFondosEG-64.png?v=lfondoseg", type: "image/png", sizes: "64x64" },
-      { url: "/logo%20fondosEG/LFondosEG-192.png?v=lfondoseg", type: "image/png", sizes: "192x192" },
-      { url: "/logo%20F/favicon.ico?v=lfondoseg", type: "image/x-icon" },
+      { url: brandMark.src, type: "image/svg+xml", sizes: "any" },
+      { url: `${brandAssets}/favicon-96x96.png?v=wallet`, type: "image/png", sizes: "96x96" },
     ],
-    apple: "/logo%20F/apple-icon.png?v=lfondoseg",
+    apple: [{ url: `${brandAssets}/apple-touch-icon.png?v=wallet`, sizes: "180x180" }],
   },
 };
 

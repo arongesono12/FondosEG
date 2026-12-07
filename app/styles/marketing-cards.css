@@ -115,8 +115,7 @@
 }
 
 /* Icono en esquina: el botón blanco de las tarjetas de indicador del dashboard. */
-.public-icon-tile,
-.feature-card .icon-box {
+.public-icon-tile {
   display: grid;
   width: 44px;
   height: 44px;
@@ -126,12 +125,11 @@
   background: #fff;
   color: var(--marketing-ink);
 }
-.public-icon-tile svg,
-.feature-card .icon-box svg { width: 20px; height: 20px; }
+.public-icon-tile svg { width: 20px; height: 20px; }
 
 /* Feature cards */
 .feature-card { display: flex; width: 100%; height: 100%; min-height: 286px; flex-direction: column; align-items: flex-start; padding: 24px; }
-.feature-card h3 { margin-top: 22px; color: var(--marketing-on-ink); font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; white-space: pre-line; }
+.feature-card h3 { margin-top: 0; color: var(--marketing-on-ink); font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; white-space: pre-line; }
 .feature-card p { margin-top: 12px; color: var(--marketing-ink-muted); font-size: 13px; line-height: 1.65; }
 .feature-card > a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-top: auto; padding-top: 14px; color: var(--marketing-ink-accent); font-size: 13px; font-weight: 600; }
 .feature-card > a svg { width: 15px; height: 15px; transition: transform .2s ease; }

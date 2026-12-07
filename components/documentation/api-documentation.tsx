@@ -9,20 +9,13 @@ import {
   CheckCircle2,
   ChevronRight,
   Clipboard,
-  Code2,
   Copy,
   ExternalLink,
-  KeyRound,
   Menu,
-  Package,
-  Rocket,
-  ShieldCheck,
   Webhook,
   X,
 } from '@/components/ui/hugeicons';
 
-import { DashboardLogo } from '@/components/layout/dashboard-logo';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -337,45 +330,6 @@ const transferExample = `const response = await fetch(
   }
 );`;
 
-const heroTransferCurl = `curl -X POST https://api.fondoseg.com/v1/transfers \\
-  -H "Authorization: Bearer {API_KEY}" \\
-  -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: 8f6e5b3c-2d4a-4c9e-9b91-1f2a3b4c5d6e" \\
-  -d '{
-    "amount": 15000.50,
-    "currency": "XAF",
-    "from_account_id": "acc_1234567890",
-    "to_account_id": "acc_9876543210",
-    "description": "Pago de alquiler - Mayo 2024"
-  }'`;
-
-const heroResponseJson = `{
-  "id": "trf_01J2X7H8Y9ZC3D4E5F6G7H8I9J",
-  "status": "completed",
-  "amount": 15000.50,
-  "currency": "XAF",
-  "created_at": "2024-05-20T14:33:21Z",
-  "reference": "ALQ-MAYO-2024-001"
-}`;
-
-const heroWebhookJson = `{
-  "event": "transfer.completed",
-  "data": {
-    "id": "trf_01J2X7H8Y9ZC3D4E5F6G7H8I9J",
-    "status": "completed",
-    "amount": 15000.50
-  }
-}`;
-
-const capabilityChips = [
-  { label: 'REST + JSON', icon: Code2 },
-  { label: 'Sandbox', icon: Package },
-  { label: 'Webhook', icon: Webhook },
-  { label: 'HMAC', icon: ShieldCheck },
-  { label: 'SDK Ready', icon: Code2 },
-  { label: 'API Keys', icon: KeyRound },
-] as const;
-
 function CodeBlock({ code, label }: { code: string; label?: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -406,59 +360,10 @@ function CodeBlock({ code, label }: { code: string; label?: string }) {
 
 function SectionTitle({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
   return (
-    <div className="mb-8 max-w-3xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{eyebrow}</p>
+    <div className="documentation-section-heading mb-8 max-w-3xl">
+      <p className="lp-chip lp-chip--cream">{eyebrow}</p>
       <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{title}</h2>
       <p className="mt-4 text-base font-medium leading-7 text-muted-foreground">{children}</p>
-    </div>
-  );
-}
-
-function ApiHeroVisual() {
-  const [copied, setCopied] = useState(false);
-
-  async function copyHeroCode() {
-    await navigator.clipboard.writeText(heroTransferCurl);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1400);
-  }
-
-  return (
-    <div className="documentation-code-stage relative min-h-[610px] min-w-0 overflow-visible">
-      <div className="documentation-code-card documentation-code-card--request public-card absolute left-[16%] top-[36px] z-30 h-[270px] w-[74%] overflow-hidden">
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-          <div className="flex items-center gap-7 text-sm font-bold text-white">
-            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-emerald-400" /> cURL</span>
-            <span className="text-white/75">POST</span>
-            <code className="text-white">/v1/transfers</code>
-          </div>
-          <button type="button" onClick={copyHeroCode} className="inline-flex items-center gap-2 rounded-xl border border-border bg-accent px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:text-foreground">
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? 'Copiado' : 'Copy'}
-          </button>
-        </div>
-        <pre className="h-[212px] overflow-hidden px-6 py-4 text-[12px] leading-[19px] text-slate-200"><code>{heroTransferCurl}</code></pre>
-      </div>
-
-      <div className="documentation-code-card public-card public-card--nested absolute left-0 top-[334px] z-20 h-[238px] w-[46%] overflow-hidden">
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-          <span className="flex items-center gap-2 text-sm font-bold text-white"><span className="h-3 w-3 rounded-full bg-emerald-400" /> 200 OK</span>
-          <span className="flex items-center gap-1 text-xs font-semibold text-white/60">JSON <ChevronRight className="h-3.5 w-3.5 rotate-90" /></span>
-        </div>
-        <pre className="h-[180px] overflow-hidden px-6 py-4 text-[11px] leading-[18px] text-emerald-200"><code>{heroResponseJson}</code></pre>
-      </div>
-
-      <div className="documentation-code-card public-card public-card--nested absolute left-[50%] top-[334px] z-20 h-[252px] w-[49%] overflow-hidden">
-        <div className="border-b border-white/10 px-5 py-4">
-          <p className="flex items-center gap-2 text-sm font-bold text-white"><span className="h-3 w-3 rounded-full bg-primary" /> Webhook</p>
-          <p className="mt-1 text-xs font-semibold text-white/60">transfer.completed</p>
-        </div>
-        <pre className="h-[145px] overflow-hidden px-6 py-4 text-[11px] leading-[18px] text-sky-200"><code>{heroWebhookJson}</code></pre>
-        <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 text-xs text-white/55">
-          <span>2024-05-20T14:33:21Z</span>
-          <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 font-bold text-emerald-300">Entregado ✓</span>
-        </div>
-      </div>
     </div>
   );
 }
@@ -498,43 +403,66 @@ export function ApiDocumentation() {
   }, [mobileNavOpen]);
 
   return (
-    <div className="documentation-page min-h-screen font-sans text-foreground">
-      <div className="documentation-shell relative flex min-h-screen w-full flex-col">
-      <header className="documentation-header sticky top-0 z-50">
-        <div className="mx-auto flex h-[68px] max-w-[1500px] items-center justify-between px-4 lg:px-8">
-          <div className="flex items-center gap-4">
-            <Link href="/" aria-label="FondosEG inicio"><DashboardLogo size="md" priority /></Link>
-            <span className="hidden h-7 w-px bg-border sm:block" />
-            <span className="hidden text-sm font-semibold text-muted-foreground sm:block">Documentación API</span>
+    <div className="documentation-page">
+      <div className="documentation-index-bar">
+        <Button
+          ref={menuToggleRef}
+          variant="outline"
+          size="sm"
+          type="button"
+          onClick={() => setMobileNavOpen(!mobileNavOpen)}
+          aria-expanded={mobileNavOpen}
+          aria-controls="documentation-sidebar"
+        >
+          {mobileNavOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          {mobileNavOpen ? 'Cerrar índice' : 'Índice de la documentación'}
+        </Button>
+      </div>
+
+      <section id="introduccion" className="lp-hero">
+        <div className="lp-hero-grid" aria-hidden="true"><i /><i /><i /></div>
+        <div className="lp-hero-inner">
+          <span className="lp-chip lp-chip--cream">FondosEG API v1</span>
+          <div className="lp-hero-headline documentation-headline">
+            <h1>Integra pagos y transferencias con la API de FondosEG.</h1>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="documentation-status hero-pill"><i aria-hidden="true" />API v1 – Operativa</span>
-            <div className="documentation-theme-control"><ThemeToggle /></div>
-            <Link className="btn-primary documentation-cta" href="/developers-portal">Obtener credenciales <ArrowRight /></Link>
-            <Button
-              ref={menuToggleRef}
-              variant="ghost"
-              size="icon"
-              className="border border-border text-foreground lg:hidden"
-              onClick={() => setMobileNavOpen(!mobileNavOpen)}
-              aria-label={mobileNavOpen ? 'Cerrar el índice de la documentación' : 'Abrir el índice de la documentación'}
-              aria-expanded={mobileNavOpen}
-              aria-controls="documentation-sidebar"
-            >
-              {mobileNavOpen ? <X /> : <Menu />}
-            </Button>
+          <p className="lp-hero-lead">Conecta tu backend para consultar saldos, mover dinero, gestionar alquileres y recibir eventos en tiempo real. Empieza en el entorno de pruebas y pasa a producción cuando tengas lista la integración.</p>
+          <div className="documentation-hero-actions">
+            <Link className="lp-btn lp-btn--brand gap-2" href="#inicio-rapido">Empezar a integrar <ArrowRight aria-hidden="true" className="size-4" /></Link>
+            <Link className="lp-btn lp-btn--ink gap-2" href="/api/docs/openapi.json" target="_blank">Ver OpenAPI <ExternalLink aria-hidden="true" className="size-4" /></Link>
+          </div>
+          <div className="lp-hero-card documentation-terminal">
+            <div className="lp-hero-card-back" aria-hidden="true" />
+            <div className="lp-hero-card-front">
+              <CodeBlock label="Consultar saldo · cURL" code={examples.curl} />
+              <div className="lp-hero-card-foot">
+                <p>Prueba una solicitud desde tu terminal.</p>
+                <Link className="lp-btn lp-btn--ghost lp-btn--sm" href="/developers-portal">Obtener credenciales</Link>
+              </div>
+            </div>
           </div>
         </div>
-      </header>
+      </section>
 
-      <div className="documentation-layout grid w-full lg:grid-cols-[240px_minmax(0,1fr)] lg:pl-[clamp(0px,10.5vw,240px)]">
+      <div className="documentation-proof">
+        <ul className="lp-shell">
+          {[
+            ['REST + JSON', 'Interfaz estándar para tu backend'],
+            ['Entorno test', 'Prueba sin mover dinero real'],
+            ['Webhooks HMAC', 'Verifica la firma de cada evento'],
+          ].map(([title, detail]) => (
+            <li key={title}><strong>{title}</strong><span>{detail}</span></li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="lp-shell documentation-layout">
         {mobileNavOpen && (
           <div className="documentation-backdrop" aria-hidden="true" onClick={() => setMobileNavOpen(false)} />
         )}
-        {/* Altura en `dvh` con reserva en `vh` para los navegadores que no lo conocen. */}
-        <aside id="documentation-sidebar" className={cn('documentation-sidebar px-5 py-7 lg:sticky lg:top-[68px] lg:block lg:h-[calc(100vh-68px)] lg:supports-[height:100dvh]:h-[calc(100dvh-68px)]', mobileNavOpen ? 'block' : 'hidden')}>
+        <aside id="documentation-sidebar" className={cn('documentation-sidebar px-5 py-7', mobileNavOpen && 'is-open')}>
           <p className="mb-1 px-3 text-[10px] font-bold uppercase tracking-[0.36em] text-muted-foreground">Guía de integración</p>
-          <nav className="space-y-1">
+          <nav aria-label="Índice de la documentación" className="space-y-1">
             {sections.map((section) => (
               <a key={section.id} href={`#${section.id}`} onClick={() => setMobileNavOpen(false)} className="group flex min-h-11 items-center justify-between rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground">
                 {section.label}<ChevronRight className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" />
@@ -549,123 +477,100 @@ export function ApiDocumentation() {
           </div>
         </aside>
 
-        <main className="min-w-0">
-          <section id="introduccion" className="documentation-hero relative flex min-h-[calc(100vh-68px)] supports-[min-height:100dvh]:min-h-[calc(100dvh-68px)] min-w-0 flex-col overflow-hidden px-5 sm:px-8 lg:px-10">
-            <div className="documentation-hero-grid-pattern pointer-events-none absolute inset-0" />
-            <div className="documentation-hero-grid relative flex-1">
-              <div className="documentation-hero-copy min-w-0 max-w-[690px]">
-                <span className="hero-pill"><i aria-hidden="true" />FondosEG API v1</span>
-                <h1 className="mt-8 max-w-[740px] text-4xl leading-[1.08] tracking-[-0.04em] sm:text-5xl">Integra pagos y transferencias con una API clara y segura.</h1>
-                <p className="mt-7 max-w-[640px] text-base font-medium leading-8 text-muted-foreground">Conecta tu backend con FondosEG para consultar saldos, mover dinero, gestionar alquileres y recibir eventos en tiempo real. Empieza en pruebas y pasa a producción sin cambiar tu implementación.</p>
-                <div className="mt-8 flex flex-wrap gap-4">
-                  <Link className="btn-primary" href="#inicio-rapido">Empezar a integrar <ArrowRight /></Link>
-                  <Link className="demo-button" href="/api/docs/openapi.json" target="_blank">Ver OpenAPI <ExternalLink /></Link>
+        <div className="documentation-sections min-w-0">
+          <section id="inicio-rapido" className="px-2 py-16 sm:px-10 lg:py-20">
+            <SectionTitle eyebrow="Inicio rápido" title="Tu primera petición en cuatro pasos">La ruta recomendada separa credenciales, servidor y entornos desde el primer día.</SectionTitle>
+            <div className="grid gap-4 md:grid-cols-2">
+              {[
+                ['01', 'Crea una credencial', 'Regístrate en el portal y genera una clave en el entorno test con los permisos mínimos necesarios.'],
+                ['02', 'Guarda el secreto', 'Conserva API key y secret en variables del servidor. El secret solo se muestra una vez.'],
+                ['03', 'Llama desde tu backend', 'Envía los headers de autenticación desde una función o API propia, nunca desde el navegador.'],
+                ['04', 'Valida y despliega', 'Prueba idempotencia, errores y webhooks antes de solicitar credenciales de producción.'],
+              ].map(([number, title, detail]) => (
+                <div key={number} className="public-card p-6">
+                  <span className="block text-right text-3xl font-semibold text-white/25">{number}</span>
+                  <h3 className="mt-3 text-lg font-semibold">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{detail}</p>
                 </div>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {capabilityChips.map(({ label, icon: Icon }) => (
-                    <span key={label} className="documentation-chip"><Icon />{label}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="documentation-hero-visual min-w-0">
-                <ApiHeroVisual />
-              </div>
-              <div className="documentation-proof-grid relative grid gap-4 sm:grid-cols-3">
-                {[['REST + JSON', 'Interfaz estándar y predecible'], ['Entorno test', 'Prueba sin mover dinero real'], ['Webhooks HMAC', 'Eventos verificados y deduplicables']].map(([title, detail]) => (
-                  <div key={title} className="public-card public-card--nested min-h-[120px] p-6"><CheckCircle2 className="h-5 w-5 text-emerald-400" /><p className="mt-4 text-sm font-semibold text-foreground">{title}</p><p className="mt-2 text-sm leading-5 text-muted-foreground">{detail}</p></div>
-                ))}
-              </div>
+              ))}
             </div>
           </section>
 
-          <div className="documentation-sections text-foreground">
-            <section id="inicio-rapido" className="scroll-mt-20 px-5 py-16 sm:px-10 lg:px-14 lg:py-20">
-              <SectionTitle eyebrow="Inicio rápido" title="Tu primera petición en cuatro pasos">La ruta recomendada separa credenciales, servidor y entornos desde el primer día.</SectionTitle>
-              <div className="grid gap-4 md:grid-cols-2">
+          <section id="autenticacion" className="px-2 py-16 sm:px-10 lg:py-20">
+            <SectionTitle eyebrow="Autenticación" title="Credenciales solo en el servidor">Cada request usa una API key identificable y un secret privado. Asigna una credencial distinta a cada aplicación y entorno.</SectionTitle>
+            <div className="grid gap-6 xl:grid-cols-[1fr_1.1fr]">
+              <div className="space-y-3">
                 {[
-                  [KeyRound, '01', 'Crea una credencial', 'Regístrate en el portal y genera una clave en el entorno test con los permisos mínimos necesarios.'],
-                  [ShieldCheck, '02', 'Guarda el secreto', 'Conserva API key y secret en variables del servidor. El secret solo se muestra una vez.'],
-                  [Code2, '03', 'Llama desde tu backend', 'Envía los headers de autenticación desde una función o API propia, nunca desde el navegador.'],
-                  [Rocket, '04', 'Valida y despliega', 'Prueba idempotencia, errores y webhooks antes de solicitar credenciales de producción.'],
-                ].map(([Icon, number, title, detail]) => {
-                  const StepIcon = Icon as typeof KeyRound;
-                  return <div key={String(number)} className="public-card p-6"><div className="flex items-center justify-between"><span className="public-icon-tile"><StepIcon /></span><span className="text-3xl font-semibold text-white/25">{String(number)}</span></div><h3 className="mt-5 text-lg font-semibold">{String(title)}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{String(detail)}</p></div>;
-                })}
+                  ['x-api-key', 'Identifica la aplicación y sus permisos.'],
+                  ['x-api-secret', 'Autentica la petición. Nunca debe llegar al cliente.'],
+                  ['idempotency-key', 'UUID único para cada POST que mueve dinero.'],
+                  ['content-type', 'Usa application/json cuando envíes un body.'],
+                ].map(([name, detail]) => <div key={name} className="public-inset p-4"><code className="documentation-accent text-sm font-bold">{name}</code><p className="mt-1 text-sm text-muted-foreground">{detail}</p></div>)}
               </div>
-            </section>
+              <CodeBlock label=".env" code={`FONDOSEG_API_KEY=sk_test_••••••••\nFONDOSEG_API_SECRET=secret_••••••••\nFONDOSEG_BASE_URL=https://fondoseg.com`} />
+            </div>
+            <div className="mt-6 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-5 text-sm leading-6 text-amber-900 dark:text-amber-200"><strong>Importante:</strong> no incluyas las credenciales en React, Flutter, aplicaciones móviles, repositorios, analytics o logs. Tu app llama a tu backend y tu backend llama a FondosEG.</div>
+          </section>
 
-            <section id="autenticacion" className="scroll-mt-20 px-5 py-16 sm:px-10 lg:px-14 lg:py-20">
-              <SectionTitle eyebrow="Autenticación" title="Credenciales solo en el servidor">Cada request usa una API key identificable y un secret privado. Asigna una credencial distinta a cada aplicación y entorno.</SectionTitle>
-              <div className="grid gap-6 xl:grid-cols-[1fr_1.1fr]">
-                <div className="space-y-3">
-                  {[
-                    ['x-api-key', 'Identifica la aplicación y sus permisos.'],
-                    ['x-api-secret', 'Autentica la petición. Nunca debe llegar al cliente.'],
-                    ['idempotency-key', 'UUID único para cada POST que mueve dinero.'],
-                    ['content-type', 'Usa application/json cuando envíes un body.'],
-                  ].map(([name, detail]) => <div key={name} className="public-inset p-4"><code className="documentation-accent text-sm font-bold">{name}</code><p className="mt-1 text-sm text-muted-foreground">{detail}</p></div>)}
-                </div>
-                <CodeBlock label=".env" code={`FONDOSEG_API_KEY=sk_test_••••••••\nFONDOSEG_API_SECRET=secret_••••••••\nFONDOSEG_BASE_URL=https://fondoseg.com`} />
-              </div>
-              <div className="mt-6 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-5 text-sm leading-6 text-amber-900 dark:text-amber-200"><strong>Importante:</strong> no incluyas las credenciales en React, Flutter, aplicaciones móviles, repositorios, analytics o logs. Tu app llama a tu backend y tu backend llama a FondosEG.</div>
-            </section>
+          <section id="ejemplos" className="px-2 py-16 sm:px-10 lg:py-20">
+            <SectionTitle eyebrow="Ejemplos" title="Consulta un saldo en minutos">La respuesta mantiene la misma estructura en pruebas y producción; el entorno test añade <code className="rounded bg-muted px-1.5 py-0.5 text-sm">sandbox: true</code>.</SectionTitle>
+            <div className="documentation-tabs" role="group" aria-label="Lenguaje del ejemplo">
+              {(Object.keys(examples) as (keyof typeof examples)[]).map((item) => <button key={item} type="button" aria-pressed={language === item} onClick={() => setLanguage(item)} className="documentation-tab">{exampleLabels[item]}</button>)}
+            </div>
+            <CodeBlock label={exampleFiles[language]} code={examples[language]} />
+            <h3 className="mt-10 text-xl font-semibold">Crear una transferencia idempotente</h3>
+            <p className="mb-4 mt-2 text-sm leading-6 text-muted-foreground">Si la red falla, reintenta con la misma <code>idempotency-key</code>. FondosEG devolverá el resultado original sin duplicar el movimiento.</p>
+            <CodeBlock label="transfer.ts" code={transferExample} />
+          </section>
 
-            <section id="ejemplos" className="scroll-mt-20 px-5 py-16 sm:px-10 lg:px-14 lg:py-20">
-              <SectionTitle eyebrow="Ejemplos" title="Consulta un saldo en minutos">La respuesta mantiene la misma estructura en pruebas y producción; el entorno test añade <code className="rounded bg-muted px-1.5 py-0.5 text-sm">sandbox: true</code>.</SectionTitle>
-              <div className="documentation-tabs" role="group" aria-label="Lenguaje del ejemplo">
-                {(Object.keys(examples) as (keyof typeof examples)[]).map((item) => <button key={item} type="button" aria-pressed={language === item} onClick={() => setLanguage(item)} className="documentation-tab">{exampleLabels[item]}</button>)}
-              </div>
-              <CodeBlock label={exampleFiles[language]} code={examples[language]} />
-              <h3 className="mt-10 text-xl font-semibold">Crear una transferencia idempotente</h3>
-              <p className="mb-4 mt-2 text-sm leading-6 text-muted-foreground">Si la red falla, reintenta con la misma <code>idempotency-key</code>. FondosEG devolverá el resultado original sin duplicar el movimiento.</p>
-              <CodeBlock label="transfer.ts" code={transferExample} />
-            </section>
+          <section id="endpoints" className="px-2 py-16 sm:px-10 lg:py-20">
+            <SectionTitle eyebrow="Referencia" title="Endpoints disponibles">Todos los endpoints públicos están versionados bajo <code className="rounded bg-muted px-1.5 py-0.5 text-sm">/api/v1/external</code>.</SectionTitle>
+            <div className="public-card overflow-hidden">
+              {endpoints.map((endpoint, index) => <div key={endpoint.path} className={cn('grid gap-3 p-5 xl:grid-cols-[76px_minmax(0,1fr)_110px_minmax(0,1.2fr)] xl:items-center', index && 'border-t border-border')}><span className={cn('documentation-method', !endpoint.method.startsWith('GET') && 'is-write')}>{endpoint.method}</span><code className="overflow-x-auto text-sm font-bold">{endpoint.path}</code><span className="w-fit rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground">{endpoint.scope}</span><p className="text-sm leading-5 text-muted-foreground">{endpoint.description}</p></div>)}
+            </div>
+          </section>
 
-            <section id="endpoints" className="scroll-mt-20 px-5 py-16 sm:px-10 lg:px-14 lg:py-20">
-              <SectionTitle eyebrow="Referencia" title="Endpoints disponibles">Todos los endpoints públicos están versionados bajo <code className="rounded bg-muted px-1.5 py-0.5 text-sm">/api/v1/external</code>.</SectionTitle>
-              <div className="public-card overflow-hidden">
-                {endpoints.map((endpoint, index) => <div key={endpoint.path} className={cn('grid gap-3 p-5 md:grid-cols-[92px_minmax(260px,1fr)_110px_1.2fr] md:items-center', index && 'border-t border-border')}><span className={cn('documentation-method', !endpoint.method.startsWith('GET') && 'is-write')}>{endpoint.method}</span><code className="overflow-x-auto text-sm font-bold">{endpoint.path}</code><span className="w-fit rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground">{endpoint.scope}</span><p className="text-sm leading-5 text-muted-foreground">{endpoint.description}</p></div>)}
-              </div>
-            </section>
-
-            <section id="webhooks" className="scroll-mt-20 px-5 py-16 sm:px-10 lg:px-14 lg:py-20">
-              <SectionTitle eyebrow="Eventos" title="Webhooks firmados, estados al instante">Configura una URL HTTPS desde tu consola. Verifica la firma sobre el body sin modificar antes de procesar cualquier evento.</SectionTitle>
-              <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
-                <div className="space-y-3">{['transfer.created', 'transfer.paid_out', 'wallet_transfer.confirmed', 'rental_payment.updated'].map(event => <div key={event} className="public-inset flex items-center gap-3 p-4"><Webhook className="documentation-accent h-4 w-4" /><code className="text-sm font-bold">{event}</code></div>)}</div>
-                <CodeBlock label="webhook.ts" code={`const rawBody = await request.text();
+          <section id="webhooks" className="px-2 py-16 sm:px-10 lg:py-20">
+            <SectionTitle eyebrow="Eventos" title="Webhooks firmados, estados al instante">Configura una URL HTTPS desde tu consola. Verifica la firma sobre el body sin modificar antes de procesar cualquier evento.</SectionTitle>
+            <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
+              <div className="space-y-3">{['transfer.created', 'transfer.paid_out', 'wallet_transfer.confirmed', 'rental_payment.updated'].map(event => <div key={event} className="public-inset flex items-center gap-3 p-4"><Webhook className="documentation-accent h-4 w-4" /><code className="text-sm font-bold">{event}</code></div>)}</div>
+              <CodeBlock label="webhook.ts" code={`const rawBody = await request.text();
 const timestamp = request.headers.get(
-  'x-fondoseg-webhook-timestamp'
+'x-fondoseg-webhook-timestamp'
 );
 const signature = request.headers.get(
-  'x-fondoseg-webhook-signature'
+'x-fondoseg-webhook-signature'
 );
 
 // HMAC SHA-256 de \`${'${timestamp}.${rawBody}'}\`
 // con FONDOSEG_WEBHOOK_SECRET.
 // Compara firmas en tiempo constante y deduplica
 // por X-FondosEG-Webhook-Id.`} />
+            </div>
+          </section>
+
+          <section id="errores" className="px-2 py-16 sm:px-10 lg:py-20">
+            <SectionTitle eyebrow="Resiliencia" title="Errores predecibles y trazables">Guarda siempre el <code className="rounded bg-muted px-1.5 py-0.5 text-sm">x-request-id</code>; es la referencia que permite seguir una operación de extremo a extremo.</SectionTitle>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[
+              ['400', 'validation_error', 'Corrige el payload; no reintentes automáticamente.'], ['401', 'invalid_credentials', 'Revisa key, secret y estado de la credencial.'], ['403', 'permission_denied', 'La clave no tiene el scope o rol requerido.'], ['409', 'idempotency_conflict', 'La misma clave se usó con otro payload.'], ['429', 'rate_limit_exceeded', 'Respeta retry-after y usa backoff exponencial.'], ['5xx', 'internal_error', 'Reintenta con backoff y la misma idempotency-key.']
+            ].map(([status, code, detail]) => <div key={status} className="public-card public-card--nested p-5"><span className="text-2xl font-semibold">{status}</span><code className="documentation-accent mt-3 block text-xs font-bold">{code}</code><p className="mt-2 text-sm leading-5 text-muted-foreground">{detail}</p></div>)}</div>
+          </section>
+
+          <section id="produccion" className="px-2 py-16 sm:px-10 lg:py-20">
+            <SectionTitle eyebrow="Go live" title="Checklist antes de producción">Completa estas verificaciones con credenciales test. Después crea una clave production separada y cambia únicamente las variables del servidor.</SectionTitle>
+            <div className="grid gap-3 md:grid-cols-2">{[
+              'Credenciales separadas para test y producción.', 'Secrets almacenados en un gestor seguro.', 'Idempotencia probada en todas las operaciones monetarias.', 'Reintentos limitados con backoff para 429 y 5xx.', 'Firmas y deduplicación de webhooks verificadas.', 'Logs con request ID, status y latencia, sin datos sensibles.'
+            ].map(item => <div key={item} className="public-inset flex items-start gap-3 p-4"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" /><p className="text-sm font-semibold leading-6">{item}</p></div>)}</div>
+            <div className="documentation-next-step mt-10 p-7 sm:p-9">
+              <h3 className="text-2xl font-semibold tracking-tight">¿Listo para construir?</h3>
+              <p className="mt-2 max-w-2xl text-sm leading-6">Crea tu cuenta de desarrollador, genera una credencial test y realiza tu primera petición. La referencia OpenAPI está disponible para automatizar el resto.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link className="lp-btn lp-btn--brand gap-2" href="/developers-portal/register">Crear cuenta <ArrowRight aria-hidden="true" className="size-4" /></Link>
+                <Link className="lp-btn lp-btn--cream gap-2" href="/api/docs/openapi.json" target="_blank"><Clipboard aria-hidden="true" className="size-4" /> OpenAPI JSON</Link>
               </div>
-            </section>
-
-            <section id="errores" className="scroll-mt-20 px-5 py-16 sm:px-10 lg:px-14 lg:py-20">
-              <SectionTitle eyebrow="Resiliencia" title="Errores predecibles y trazables">Guarda siempre el <code className="rounded bg-muted px-1.5 py-0.5 text-sm">x-request-id</code>; es la referencia que permite seguir una operación de extremo a extremo.</SectionTitle>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[
-                ['400', 'validation_error', 'Corrige el payload; no reintentes automáticamente.'], ['401', 'invalid_credentials', 'Revisa key, secret y estado de la credencial.'], ['403', 'permission_denied', 'La clave no tiene el scope o rol requerido.'], ['409', 'idempotency_conflict', 'La misma clave se usó con otro payload.'], ['429', 'rate_limit_exceeded', 'Respeta retry-after y usa backoff exponencial.'], ['5xx', 'internal_error', 'Reintenta con backoff y la misma idempotency-key.']
-              ].map(([status, code, detail]) => <div key={status} className="public-card public-card--nested p-5"><span className="text-2xl font-semibold">{status}</span><code className="documentation-accent mt-3 block text-xs font-bold">{code}</code><p className="mt-2 text-sm leading-5 text-muted-foreground">{detail}</p></div>)}</div>
-            </section>
-
-            <section id="produccion" className="scroll-mt-20 px-5 py-16 sm:px-10 lg:px-14 lg:py-20">
-              <SectionTitle eyebrow="Go live" title="Checklist antes de producción">Completa estas verificaciones con credenciales test. Después crea una clave production separada y cambia únicamente las variables del servidor.</SectionTitle>
-              <div className="grid gap-3 md:grid-cols-2">{[
-                'Credenciales separadas para test y producción.', 'Secrets almacenados en un gestor seguro.', 'Idempotencia probada en todas las operaciones monetarias.', 'Reintentos limitados con backoff para 429 y 5xx.', 'Firmas y deduplicación de webhooks verificadas.', 'Logs con request ID, status y latencia, sin datos sensibles.'
-              ].map(item => <div key={item} className="public-inset flex items-start gap-3 p-4"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" /><p className="text-sm font-semibold leading-6">{item}</p></div>)}</div>
-              <div className="public-card mt-10 overflow-hidden p-7 sm:p-9"><h3 className="text-2xl font-semibold">¿Listo para construir?</h3><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Crea tu cuenta de desarrollador, genera una credencial test y realiza tu primera petición. La referencia OpenAPI está disponible para automatizar el resto.</p><div className="mt-6 flex flex-wrap gap-3"><Link className="btn-primary" href="/developers-portal/register">Crear cuenta <ArrowRight /></Link><Link className="public-ink-button" href="/api/docs/openapi.json" target="_blank"><Clipboard /> OpenAPI JSON</Link></div></div>
-            </section>
-          </div>
-
-          <footer className="border-t border-border/40 px-5 py-8 sm:px-10 lg:px-14"><div className="flex flex-col gap-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><DashboardLogo size="sm" /><p>FondosEG API v1 · Diseñada para integraciones seguras.</p></div></footer>
-        </main>
-      </div>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

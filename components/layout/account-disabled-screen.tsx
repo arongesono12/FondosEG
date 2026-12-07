@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
  */
 export function AccountDisabledScreen() {
   return (
-    <div className="auth-public-page flex min-h-dvh items-center justify-center p-4">
-      <div className="auth-card-premium w-full max-w-md">
+    <div className="auth-public-page product-transaction-page flex min-h-dvh items-center justify-center p-4">
+      <div className="auth-card-premium product-transaction-card w-full max-w-md">
         <div className="auth-card-inner flex flex-col items-center gap-4 p-8 text-center">
           <span className="pending-badge" aria-hidden="true">
             <LockKeyhole className="h-7 w-7" />

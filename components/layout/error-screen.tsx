@@ -1,5 +1,17 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+import { Button } from '@/components/ui/button';
 import { DashboardLogo } from './dashboard-logo';
+
+const defaultArtwork = {
+  '401': 'sesion',
+  '403': 'permisos',
+  '404': 'pagina',
+  '500': 'servidor',
+  '503': 'conexion',
+} as const;
 
 interface ErrorScreenAction {
   href: string;
@@ -10,45 +22,58 @@ interface ErrorScreenAction {
 interface ErrorScreenProps {
   title: string;
   description: string;
-  badge?: string;
+  badge: keyof typeof defaultArtwork;
+  artwork?: 'panel' | 'vinculo' | 'pago';
   actions?: ErrorScreenAction[];
+  recovery?: ReactNode;
+  showBrand?: boolean;
 }
 
-export function ErrorScreen({ title, description, badge, actions }: ErrorScreenProps) {
+export function ErrorScreen({
+  title,
+  description,
+  badge,
+  artwork,
+  actions,
+  recovery,
+  showBrand = true,
+}: ErrorScreenProps) {
+  const illustration = artwork ?? defaultArtwork[badge];
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-6">
-      <div className="app-card w-full max-w-lg p-8 text-center">
-        <DashboardLogo
-          size="lg"
-          className="justify-center mb-5"
-          iconClassName="h-14 w-14 rounded-full"
-          labelClassName="text-4xl"
-        />
-        {badge && (
-          <div className="mx-auto mb-4 inline-flex items-center rounded-full border border-border/20 bg-muted/60 px-3 py-1 text-xs font-black uppercase tracking-[0.24em] text-muted-foreground">
-            {badge}
-          </div>
-        )}
-        <h1 className="text-2xl font-black tracking-tight text-foreground">{title}</h1>
-        <p className="mt-3 text-sm font-medium leading-6 text-muted-foreground">{description}</p>
-        {actions && actions.length > 0 && (
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            {actions.map((action) => (
-              <Link
-                key={action.href}
-                href={action.href}
-                className={
-                  action.variant === 'outline'
-                    ? 'inline-flex h-11 items-center justify-center rounded-2xl border border-border/40 px-5 text-sm font-bold text-foreground transition-colors hover:bg-muted/60'
-                    : 'inline-flex h-11 items-center justify-center rounded-2xl bg-brand-gradient px-5 text-sm font-black text-white shadow-lg shadow-pink-500/20 transition-opacity hover:opacity-90'
-                }
-              >
-                {action.label}
-              </Link>
-            ))}
-          </div>
-        )}
+    <section className="product-error">
+      <div className="product-error-layout">
+        <div className="product-error-copy">
+          {showBrand && (
+            <Link className="product-error-brand" href="/" aria-label="FondosEG · Inicio">
+              <DashboardLogo size="sm" />
+            </Link>
+          )}
+          <p className="product-error-code">Error {badge}</p>
+          <h1>{title}</h1>
+          <p className="product-error-description">{description}</p>
+          {(actions?.length || recovery) && (
+            <div className="product-error-actions">
+              {recovery}
+              {actions?.map(({ href, label, variant }) => (
+                <Button asChild key={href} size="lg" variant={variant === 'outline' ? 'outline' : 'brand'}>
+                  <Link href={href}>{label}</Link>
+                </Button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="product-error-card" aria-hidden="true">
+          <Image
+            src={`/images/errors/${illustration}.webp`}
+            alt=""
+            width={960}
+            height={720}
+            sizes="(max-width: 760px) 90vw, 480px"
+            loading="eager"
+          />
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

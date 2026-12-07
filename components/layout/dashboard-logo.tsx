@@ -1,5 +1,6 @@
 import Image from 'next/image';
 
+import { brandMark } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 
 type DashboardLogoSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -18,16 +19,6 @@ const iconSizeClasses: Record<DashboardLogoSize, string> = {
   md: 'h-12 w-12',
   lg: 'h-14 w-14',
   xl: 'h-16 w-16',
-};
-
-// Se pide al optimizador el tamaño que realmente se pinta (x2 para pantallas
-// de alta densidad). Antes se pedían siempre 144px para un icono de 32px, lo
-// que generaba varias variantes distintas del mismo archivo.
-const iconIntrinsicSize: Record<DashboardLogoSize, number> = {
-  sm: 64,
-  md: 96,
-  lg: 112,
-  xl: 128,
 };
 
 const labelSizeClasses: Record<DashboardLogoSize, string> = {
@@ -50,11 +41,10 @@ export function DashboardLogo({
       <div className={cn('relative flex items-center justify-center', iconSizeClasses[size], iconClassName)}>
         <div className="relative w-full h-full">
           <Image
-            src="/logo fondosEG/LFondosEG.png"
-            alt="FondosEG"
-            width={iconIntrinsicSize[size]}
-            height={iconIntrinsicSize[size]}
-            priority={priority}
+            {...brandMark}
+            alt={showLabel ? "" : "FondosEG"}
+            unoptimized
+            preload={priority}
             className="object-contain w-full h-full"
           />
         </div>
@@ -63,7 +53,9 @@ export function DashboardLogo({
       {showLabel && (
         <span
           className={cn(
-            'font-bold tracking-tighter text-brand-gradient leading-none transition-all duration-300',
+            // Mismo color que el texto que lo rodea (negro sobre claro, blanco
+            // sobre tinta) y peso 800 para que el nombre tenga cuerpo.
+            'font-extrabold tracking-tighter text-current leading-none transition-all duration-300',
             labelSizeClasses[size],
             labelClassName
           )}

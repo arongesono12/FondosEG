@@ -19,7 +19,6 @@
     "@clerk/localizations": "^4.24.0",
     "@clerk/nextjs": "^7.9.19",
     "@fontsource/plus-jakarta-sans": "^5.3.0",
-    "@fontsource/poppins": "^5.3.0",
     "@hookform/resolvers": "^5.9.2",
     "@hugeicons/core-free-icons": "^4.3.5",
     "@hugeicons/react": "^1.1.10",

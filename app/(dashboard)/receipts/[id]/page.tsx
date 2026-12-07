@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { brandMark } from '@/lib/brand';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, BadgeCheck, FileCheck2, ShieldCheck } from '@/components/ui/hugeicons';
@@ -199,12 +200,11 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_0%,rgba(236,72,153,0.16),transparent_34%),radial-gradient(circle_at_85%_10%,rgba(59,130,246,0.14),transparent_32%)] print:hidden" />
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.045] print:opacity-[0.07]">
           <Image
-            src="/logo fondosEG/LFondosEG.png"
+            {...brandMark}
             alt=""
-            width={520}
-            height={520}
+            unoptimized
             className="h-[16rem] w-[16rem] rotate-[-18deg] object-contain grayscale md:h-[22rem] md:w-[22rem]"
-            priority
+            loading="eager"
           />
         </div>
         <header className="relative border-b border-border/10 bg-background p-4 print:bg-white md:p-5">
@@ -215,7 +215,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
               </Badge>
               <div className="mt-3 flex items-center gap-3">
                 <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-background shadow-lg shadow-primary/10 print:border-slate-200">
-                  <Image src="/logo fondosEG/LFondosEG.png" alt="FondosEG" width={96} height={96} className="h-9 w-9 object-contain" priority />
+                  <Image {...brandMark} alt="" unoptimized className="h-9 w-9 object-contain" loading="eager" />
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold tracking-tight text-foreground">FondosEG</h1>

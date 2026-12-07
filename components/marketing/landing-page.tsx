@@ -2,144 +2,168 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { MotionConfig, motion, useReducedMotion, type Transition } from 'framer-motion';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { AnimatePresence, MotionConfig, motion, type Transition } from 'framer-motion';
 import { UserButton, useAuth } from '@clerk/nextjs';
-import {
-  ArrowRight, BarChart3, BookOpen, CheckCircle2, ChevronDown,
-  Code2, Eye, Facebook, Linkedin, LockKeyhole, Mail,
-  Menu, Phone, ShieldCheck, TrendingUp, Twitter,
-  Users, WalletCards, X, Youtube, Zap,
-} from '@/components/ui/hugeicons';
+import { ArrowUpRight, CheckCircle2, Webhook } from '@/components/ui/hugeicons';
 
 import { DashboardLogo } from '@/components/layout/dashboard-logo';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { cn } from '@/lib/utils';
 import { ScaleIn, StaggerContainer, StaggerItem } from '@/components/marketing/motion-elements';
+import { developerArtwork, featureArtwork, marketingPortraits } from '@/lib/marketing-portraits';
+import { cn } from '@/lib/utils';
 import { BorderBeam, Spotlight } from '@/components/marketing/card-effects';
 
 export type LandingRole = 'gestores' | 'aliados' | 'developers';
 
+/**
+ * Textos de cada perfil. `heading` parte el titular del héroe en dos líneas
+ * (la píldora de puntos va entre ambas); `question` y `highlights` alimentan
+ * el bloque rosa de su página.
+ */
 const roleCopy = {
-  gestores: { label: 'Gestores', title: 'Control total para quienes mueven el dinero', text: 'Administra operaciones, controla billeteras, comisiones y rendimiento de tu red en un solo lugar.', href: '/landing/gestores', icon: Users },
-  aliados: { label: 'Aliados', title: 'Servicios financieros para ampliar tu alcance', text: 'Ofrece servicios financieros a tu red con herramientas simples, seguras y sin complicaciones.', href: '/landing/aliados', icon: WalletCards },
-  developers: { label: 'Developers', title: 'La infraestructura para construir sin límites', text: 'Integra nuestras APIs y construye experiencias financieras rápidas, seguras y escalables.', href: '/landing/developers', icon: Code2 },
+  gestores: {
+    label: 'Gestores',
+    title: 'Control total para quienes mueven el dinero',
+    heading: ['Control total', 'para quienes mueven el dinero'],
+    text: 'Administra operaciones, controla billeteras, comisiones y rendimiento de tu red en un solo lugar.',
+    href: '/landing/gestores',
+    question: '¿Puede una sola cuenta ordenar toda tu red de envíos?',
+    tools: { eyebrow: 'Pensado para la operación diaria de tu red', title: 'Todo lo que necesitas para gestionar envíos' },
+    highlights: [
+      { title: 'Seguimiento de operaciones', text: 'Consulta el estado y la referencia de cada envío de tu red.' },
+      { title: 'Comisiones y saldos', text: 'Revisa saldos disponibles y comisiones según los permisos de tu cuenta.' },
+      { title: 'Acceso según tu rol', text: 'Cada persona de tu equipo ve solo lo que le corresponde.' },
+    ],
+  },
+  aliados: {
+    label: 'Aliados',
+    title: 'Servicios financieros para ampliar tu alcance',
+    heading: ['Servicios financieros', 'para ampliar tu alcance'],
+    text: 'Ofrece servicios financieros a tu red con herramientas simples, seguras y sin complicaciones.',
+    href: '/landing/aliados',
+    question: '¿Puede una sola plataforma ampliar lo que ofreces a tu red?',
+    tools: { eyebrow: 'Pensado para crecer con tu red', title: 'Herramientas para ofrecer más a tus clientes' },
+    highlights: [
+      { title: 'Servicios para tu red', text: 'Ofrece transferencias a tus clientes desde una plataforma web.' },
+      { title: 'Saldo a la vista', text: 'Consulta tu saldo y tus movimientos en una sola vista.' },
+      { title: 'Soporte y trazabilidad', text: 'El historial de cada operación, para responder a cualquier consulta.' },
+    ],
+  },
+  developers: {
+    label: 'Developers',
+    title: 'La infraestructura para construir sin límites',
+    heading: ['La infraestructura', 'para construir sin límites'],
+    text: 'Integra nuestras APIs y construye experiencias financieras rápidas, seguras y escalables.',
+    href: '/landing/developers',
+    question: '¿Puede una sola API conectar tus pagos con todo tu sistema?',
+    tools: { eyebrow: 'Pensado para integrar sin fricción', title: 'La infraestructura para avanzar con confianza' },
+    highlights: [
+      { title: 'Claves de API', text: 'Gestiona las claves con las que tus sistemas se conectan a FondosEG.' },
+      { title: 'Webhooks', text: 'Recibe un aviso cuando cambia el estado de una operación.' },
+      { title: 'Documentación', text: 'Referencia y ejemplos para integrar sin tener que adivinar.' },
+    ],
+  },
 };
 
+const ROLE_KEYS = Object.keys(roleCopy) as LandingRole[];
+
+/**
+ * Herramientas de la sección de lista numerada.
+ */
 const tools = [
-  { icon: Zap, title: 'Transferencias\ncon seguimiento', text: 'Crea y consulta transferencias desde un solo lugar, con estados y referencias para seguir cada operación.', href: '/landing/transferencias-instantaneas' },
-  { icon: LockKeyhole, title: 'Billetera\nsegura', text: 'Consulta tu saldo y movimientos con acceso protegido según tu cuenta y tus permisos.', href: '/landing/billetera-segura' },
-  { icon: TrendingUp, title: 'Trazabilidad\ncompleta', text: 'Visualiza cada movimiento, descarga reportes y da seguimiento operativo con total transparencia.', href: '/landing/trazabilidad-completa' },
-  { icon: Code2, title: 'API e\nintegraciones', text: 'Conecta FondosEG con tus sistemas para automatizar pagos, conciliaciones y flujos de trabajo.', href: '/landing/api-integraciones' },
+  { name: 'Transferencias', title: 'Transferencias con seguimiento', detail: 'Cada envío queda registrado con su estado y su referencia, desde que lo creas hasta que se completa, para que sepas en qué punto está sin tener que preguntar.', href: '/landing/transferencias-instantaneas', image: featureArtwork['transferencias-instantaneas'] },
+  { name: 'Billetera', title: 'Billetera segura', detail: 'Tu saldo disponible y tus movimientos en una sola vista. Cada persona ve únicamente lo que su rol le permite ver.', href: '/landing/billetera-segura', image: featureArtwork['billetera-segura'] },
+  { name: 'Trazabilidad', title: 'Trazabilidad completa', detail: 'Revisa el historial de cada operación y descarga reportes cuando necesites conciliar cuentas o responder a una consulta.', href: '/landing/trazabilidad-completa', image: featureArtwork['trazabilidad-completa'] },
+  { name: 'Integraciones', title: 'API e integraciones', detail: 'Claves de API, webhooks y documentación para conectar FondosEG con tus propios sistemas y automatizar lo que hoy haces a mano.', href: '/landing/api-integraciones', image: featureArtwork['api-integraciones'] },
+];
+
+const developerTools = [
+  { name: 'Webhooks', title: 'Eventos de tus operaciones', detail: 'Recibe eventos cuando cambia el estado de un pago o un envío. La guía explica cómo verificar la firma y gestionar los reintentos.', href: '/documentation#webhooks', image: developerArtwork.webhook },
+  { name: 'API', title: 'Integra cobros y envíos', detail: 'Consulta la referencia para autenticar las solicitudes y conectar tu aplicación con las billeteras FondosEG.', href: '/landing/api-integraciones', image: developerArtwork.editor },
 ];
 
 const trust = [
-  { icon: ShieldCheck, title: 'Controles de\ncumplimiento', text: 'Registra consentimientos y consulta las políticas aplicables a tus operaciones.' },
-  { icon: LockKeyhole, title: 'Acceso\nprotegido', text: 'La autenticación y los permisos por rol ayudan a proteger los datos y las operaciones.' },
-  { icon: BarChart3, title: 'Saldos y\nmovimientos', text: 'Consulta el saldo disponible y revisa los movimientos registrados en tu cuenta.' },
-  { icon: Eye, title: 'Operación\ntransparente', text: 'Revisa comisiones, estados y reportes según los permisos de tu cuenta.' },
+  { title: 'Controles de cumplimiento', text: 'Registra consentimientos y consulta las políticas aplicables a tus operaciones.' },
+  { title: 'Acceso protegido', text: 'La autenticación y los permisos por rol ayudan a proteger los datos y las operaciones.' },
+  { title: 'Saldos y movimientos', text: 'Consulta el saldo disponible y revisa los movimientos registrados en tu cuenta.' },
+  { title: 'Operación transparente', text: 'Revisa comisiones, estados y reportes según los permisos de tu cuenta.' },
 ];
 
-const heroChecks = ['Acceso web', 'Sin instalación', 'Seguimiento claro'];
-const roleHighlights = ['Seguimiento de operaciones', 'Acceso según tu rol', 'Soporte y trazabilidad'];
+/** «01», «02»… para la lista numerada. */
+function pad(index: number) {
+  return String(index + 1).padStart(2, '0');
+}
 
-/** Elevación al pasar el ratón por las tarjetas (Framer no la aplica con el dedo). */
-const CARD_HOVER = { y: -4 };
-const CARD_HOVER_TRANSITION: Transition = { type: 'spring', stiffness: 420, damping: 32 };
+const SLIDE_TRANSITION: Transition = { duration: 0.32, ease: [0.23, 1, 0.32, 1] };
 
 /** Retardo de la entrada CSS (`.public-enter`) de cada pieza visible al cargar. */
 function enterDelay(ms: number): CSSProperties {
   return { '--enter-delay': `${ms}ms` } as CSSProperties;
 }
 
-/** Vaivén lento y continuo de los adornos del héroe. */
-function floatLoop(duration: number): Transition {
-  return { duration, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' };
-}
+/** Enlaces de la barra superior de las páginas públicas. */
+const NAV_LINKS = [
+  ...ROLE_KEYS.map((key) => ({ href: roleCopy[key].href, label: roleCopy[key].label })),
+  { href: '/documentation', label: 'Documentación' },
+];
 
+/**
+ * Barra superior de la landing: logotipo, enlaces de texto y acciones de
+ * sesión. Fija arriba con el tono del héroe; en móvil los enlaces se pliegan
+ * en un panel que abre «Menú».
+ */
 function Header() {
   const { isSignedIn } = useAuth();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [resourcesOpen, setResourcesOpen] = useState(false);
-  const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const resourcesRef = useRef<HTMLDivElement>(null);
-  const resourcesButtonRef = useRef<HTMLButtonElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  // El menú móvil se cierra con Escape y devuelve el foco al botón que lo abrió.
+
   useEffect(() => {
-    if (!open && !resourcesOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      if (open) {
-        setOpen(false);
-        menuButtonRef.current?.focus();
-      } else {
-        setResourcesOpen(false);
-        resourcesButtonRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, resourcesOpen]);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  useEffect(() => {
-    const closeResources = (event: MouseEvent) => {
-      if (!resourcesRef.current?.contains(event.target as Node)) setResourcesOpen(false);
-    };
-    document.addEventListener('mousedown', closeResources);
-    return () => document.removeEventListener('mousedown', closeResources);
-  }, []);
-  return <header className={cn('landing-header public-enter', scrolled && 'landing-header--scrolled')}>
-    <div className="landing-nav">
-      {/* Mismas medidas que la marca del dashboard: el logotipo se ve igual
-          en toda la aplicación. */}
-      <Link href="/" aria-label="FondosEG inicio"><DashboardLogo size="md" priority labelClassName="text-xl md:text-2xl" /></Link>
-      <nav className="landing-navlinks">
-        <Link href="/landing/gestores">Gestores</Link><Link href="/landing/aliados">Aliados</Link><Link href="/landing/developers">Developers</Link>
-        <div
-          className="resources-dropdown"
-          ref={resourcesRef}
-          onMouseEnter={() => setResourcesOpen(true)}
-          onMouseLeave={() => setResourcesOpen(false)}
-          onFocus={() => setResourcesOpen(true)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setResourcesOpen(false);
-          }}
-        >
-          <button ref={resourcesButtonRef} type="button" aria-expanded={resourcesOpen} aria-controls={resourcesOpen ? 'landing-resources-menu' : undefined} onClick={() => setResourcesOpen(current => !current)}>Recursos <ChevronDown className={cn('size-3', resourcesOpen && 'rotate-180')} /></button>
-          {resourcesOpen && <div id="landing-resources-menu" className="resources-menu"><Link href="/documentation" onClick={() => setResourcesOpen(false)}><BookOpen /> <span><strong>Documentación</strong><small>Guías, API y recursos técnicos</small></span><ArrowRight /></Link></div>}
-        </div>
-      </nav>
-      <div className="landing-actions">
-        <ThemeToggle />
-        {/* Hasta que Clerk resuelve la sesión se muestran los enlaces públicos:
-            evita un hueco durante la carga y no filtra estado de sesión. */}
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  const close = () => setOpen(false);
+
+  // Hasta que Clerk resuelve la sesión se muestran las acciones públicas.
+  return <header className="lp-nav">
+    <div className="lp-shell lp-nav-bar">
+      <Link href="/" aria-label="FondosEG inicio" className="lp-nav-logo" onClick={close}>
+        <DashboardLogo size="sm" priority iconClassName="h-7 w-7" labelClassName="text-lg" />
+      </Link>
+      <nav id="lp-nav-menu" aria-label="Principal" className={cn('lp-nav-links', open && 'is-open')}>
+        {NAV_LINKS.map((link) => <Link key={link.href} href={link.href} aria-current={pathname === link.href ? 'page' : undefined} onClick={close}>{link.label}</Link>)}
         {isSignedIn ? (
-          <>
-            <Link className="btn-secondary" href="/dashboard">Ir al dashboard</Link>
-            <UserButton />
-          </>
+          <Link className="lp-nav-only-mobile" href="/dashboard" onClick={close}>Ir al dashboard</Link>
         ) : (
           <>
-            <Link className="btn-secondary" href="/login">Entrar</Link>
-            <Link className="btn-primary" href="/register">Crear una cuenta <ArrowRight /></Link>
+            <Link className="lp-nav-only-mobile" href="/login" onClick={close}>Entrar</Link>
+            <Link className="lp-nav-only-mobile" href="/register" onClick={close}>Crear una cuenta</Link>
           </>
         )}
-        <button ref={menuButtonRef} type="button" className="menu-button" onClick={() => setOpen(!open)} aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} aria-controls={open ? 'landing-mobile-menu' : undefined}>{open ? <X /> : <Menu />}</button>
+      </nav>
+      <div className="lp-nav-actions">
+        <ThemeToggle />
+        {isSignedIn ? <>
+          <Link className="lp-btn lp-btn--ink lp-btn--sm" href="/dashboard">Ir al dashboard</Link>
+          <UserButton />
+        </> : <>
+          <Link className="lp-nav-login" href="/login">Entrar</Link>
+          <Link className="lp-btn lp-btn--ink lp-btn--sm" href="/register">Crear una cuenta</Link>
+        </>}
+        <button type="button" className="lp-nav-toggle" aria-expanded={open} aria-controls="lp-nav-menu" onClick={() => setOpen((value) => !value)}>
+          {open ? 'Cerrar' : 'Menú'}
+        </button>
       </div>
     </div>
-    {/* Cualquier enlace del menú lo cierra al navegar (delegación en el <nav>). */}
-    {open && <nav id="landing-mobile-menu" aria-label="Menú principal" className="mobile-menu" onClick={(event) => { if ((event.target as HTMLElement).closest('a')) setOpen(false); }}><Link href="/landing/gestores">Gestores</Link><Link href="/landing/aliados">Aliados</Link><Link href="/landing/developers">Developers</Link><button type="button" aria-expanded={mobileResourcesOpen} aria-controls={mobileResourcesOpen ? 'landing-mobile-resources' : undefined} onClick={() => setMobileResourcesOpen(current => !current)}>Recursos <ChevronDown className={cn(mobileResourcesOpen && 'rotate-180')} /></button>{mobileResourcesOpen && <Link id="landing-mobile-resources" className="mobile-submenu-link" href="/documentation"><BookOpen /> Documentación</Link>}{isSignedIn ? <Link href="/dashboard">Ir al dashboard</Link> : <Link href="/login">Entrar</Link>}</nav>}
   </header>;
 }
 
 /** `reducedMotion="user"`: con «reducir movimiento» Framer anula desplazamientos y bucles. */
-function Shell({ children }: { children: ReactNode }) {
+export function PublicMarketingLayout({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">
     <div className="landing-root">
       <a className="landing-skip-link" href="#landing-content">Saltar al contenido</a>
@@ -150,144 +174,403 @@ function Shell({ children }: { children: ReactNode }) {
   </MotionConfig>;
 }
 
-/** Antetítulo y título entran escalonados. */
-function SectionTitle({ eyebrow, children }: { eyebrow: string; children: ReactNode }) {
-  return <StaggerContainer className="section-heading">
-    <StaggerItem><p>{eyebrow}</p></StaggerItem>
-    <StaggerItem><h2>{children}</h2></StaggerItem>
-  </StaggerContainer>;
+/* =========================================================================
+   SECCIONES DE LA LANDING
+   Cuatro «vistas»: héroe claro con retícula, lista numerada sobre tinta,
+   bloque rosa de perfiles y cierre en tinta con la marca a gran tamaño.
+   Los estilos viven en app/styles/landing-sections.css (prefijo `lp-`).
+   ========================================================================= */
+
+function PortraitGroup() {
+  return <span className="lp-hero-faces" aria-hidden="true">
+    {ROLE_KEYS.map((role) => <span key={role}>
+      <Image src={marketingPortraits[role]} alt="" fill sizes="64px" />
+    </span>)}
+  </span>;
 }
 
-function Footer() {
-  return <footer className="landing-footer">
-    <StaggerContainer className="footer-grid">
-      <StaggerItem className="footer-brand"><DashboardLogo size="md" labelClassName="text-xl" /><p>Transferencias, saldos y seguimiento de operaciones en una sola plataforma.</p><div className="socials"><a href="https://facebook.com/fondoseg" target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook /></a><a href="https://linkedin.com/company/fondoseg" target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin /></a><a href="https://x.com/fondoseg" target="_blank" rel="noreferrer" aria-label="X / Twitter"><Twitter /></a><a href="https://youtube.com/@FondosEG" target="_blank" rel="noreferrer" aria-label="YouTube"><Youtube /></a></div></StaggerItem>
-      <FooterLinks title="Producto" links={[{label:'Funciones',href:'/landing/funciones'},{label:'Seguridad',href:'/landing/seguridad'},{label:'Precios',href:'/landing/precios'},{label:'Novedades',href:'/landing/novedades'}]} />
-      <FooterLinks title="Para gestores" links={[{label:'Dashboard',href:'/landing/dashboard'},{label:'Liquidaciones',href:'/landing/liquidaciones'},{label:'Reportes',href:'/landing/reportes'},{label:'Soporte',href:'/landing/soporte'}]} />
-      <FooterLinks title="Developers" links={[{label:'Documentación',href:'/documentation'},{label:'API Reference',href:'/landing/api-reference'},{label:'Sandbox',href:'/landing/sandbox'},{label:'Estado de API',href:'/landing/estado-api'}]} />
-      <FooterLinks title="Legal" links={[{label:'Términos y condiciones',href:'/landing/terminos'},{label:'Política de privacidad',href:'/landing/privacidad'},{label:'Cumplimiento',href:'/landing/cumplimiento'},{label:'Cookies',href:'/landing/cookies'}]} />
-      <StaggerItem className="footer-help"><h4>¿Necesitas ayuda?</h4><a href="mailto:soporte@fondoseg.com"><Mail /> soporte@fondoseg.com</a><p><Phone /> +240 555 984 943</p></StaggerItem>
-    </StaggerContainer>
-    <p className="copyright">© {new Date().getFullYear()} FondosEG. Todos los derechos reservados.</p>
-  </footer>;
+/** Héroe: titular grande con píldoras incrustadas y la tarjeta del producto. */
+function HeroSection() {
+  return <section className="lp-hero">
+    <div className="lp-hero-grid" aria-hidden="true"><i /><i /><i /></div>
+    <div className="lp-hero-inner">
+      <div className="lp-hero-headline public-enter" style={enterDelay(0)}>
+        <span className="lp-chip lp-chip--cream lp-hero-tag">Para gestores y aliados</span>
+        <h1>
+          Mueve dinero <span className="lp-hero-dots" aria-hidden="true"><i /><i /><i /></span> con velocidad,{' '}
+          <br className="lp-hero-break" />
+          control <PortraitGroup /> y confianza
+        </h1>
+        <span className="lp-chip lp-chip--brand lp-hero-float">Envíos con seguimiento</span>
+      </div>
+      <p className="lp-hero-lead public-enter" style={enterDelay(80)}>
+        FondosEG centraliza tus transferencias, saldos y movimientos para que puedas seguir tus operaciones desde un solo lugar.
+      </p>
+      <div className="lp-hero-card public-enter public-enter--visual" style={enterDelay(160)}>
+        <div className="lp-hero-card-back" aria-hidden="true" />
+        <div className="lp-hero-card-front">
+          <div className="lp-hero-card-media">
+            <Image src={marketingPortraits.hero} alt="" fill preload sizes="(max-width: 720px) 92vw, 640px" />
+          </div>
+          <div className="lp-hero-card-foot">
+            <p>Tus operaciones,<br />en un solo lugar.</p>
+            <Link className="lp-btn lp-btn--brand" href="/register">Crear una cuenta</Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>;
 }
 
-function FooterLinks({ title, links }: { title: string; links: { label: string; href: string }[] }) {
-  return <StaggerItem><h4>{title}</h4>{links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</StaggerItem>;
+const STRIP_ITEMS = ['Envíos con seguimiento', 'Billetera segura', 'Trazabilidad', 'Acceso por rol', 'API e integraciones'];
+
+/** Destello de ocho puntas que separa los rótulos de la franja. */
+function StripStar() {
+  return <svg className="lp-strip-star" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2 4.2 19.8" />
+  </svg>;
 }
 
-/** Maqueta flotando con dos órbitas que oscilan; parte de la pose que pinta el servidor. */
-function HeroVisual() {
-  const reduceMotion = useReducedMotion();
-  return <div className="hero-visual public-enter public-enter--visual" style={enterDelay(180)}>
-    <motion.div className="orbit orbit-a" style={{ rotate: -9 }} animate={reduceMotion ? undefined : { rotate: -4 }} transition={floatLoop(9)} />
-    <motion.div className="orbit orbit-b" style={{ rotate: 8 }} animate={reduceMotion ? undefined : { rotate: 12 }} transition={floatLoop(11)} />
-    <motion.div className="hero-mockup" animate={reduceMotion ? undefined : { y: -10 }} transition={floatLoop(4.5)}>
-      <Image src="/mockup.png" alt="Panel de FondosEG en ordenador, tableta y móvil" width={2048} height={1228} priority />
-    </motion.div>
+/**
+ * «Hombro» de tinta a cada lado de la franja: arranca plano arriba y baja en
+ * una curva suave hasta la línea inferior, donde continúa la tinta.
+ */
+function StripShoulder({ side }: { side: 'left' | 'right' }) {
+  return <svg className={`lp-strip-shoulder lp-strip-shoulder--${side}`} viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0H78C100 0 112 8 126 24L144 44C154 55 166 60 184 60H200V61H0Z" />
+  </svg>;
+}
+
+/**
+ * Franja de transición entre el héroe y la lista sobre tinta: una pestaña
+ * clara con las capacidades, cuyos lados se funden en curva con la tinta.
+ * En pantallas estrechas se desplaza en bucle (la copia va aria-hidden).
+ */
+function HighlightsStrip() {
+  const row = (hidden: boolean) => <ul className="lp-strip-row" aria-hidden={hidden || undefined}>
+    {STRIP_ITEMS.map((item) => <li key={item}>
+      <StripStar />
+      <span>{item}</span>
+    </li>)}
+  </ul>;
+  return <div className="lp-strip">
+    <StripShoulder side="left" />
+    <StripShoulder side="right" />
+    <div className="lp-strip-tab">
+      <div className="lp-strip-track">
+        {row(false)}
+        {row(true)}
+      </div>
+    </div>
   </div>;
 }
 
-function HeroSection() {
-  return <section className="hero-section">
-    <div className="hero-copy">
-      <span className="hero-pill public-enter" style={enterDelay(0)}><i aria-hidden="true" />Tus operaciones en un solo lugar</span>
-      <h1 className="public-enter" style={enterDelay(70)}>Mueve dinero con velocidad, control y confianza</h1>
-      <p className="public-enter" style={enterDelay(140)}>FondosEG centraliza tus transferencias, saldos y movimientos para que puedas seguir tus operaciones desde un solo lugar.</p>
-      <div className="hero-buttons public-enter" style={enterDelay(210)}><Link className="btn-primary" href="/register">Crear una cuenta <ArrowRight /></Link><Link className="demo-button" href="/landing/funciones">Conocer funciones <ArrowRight /></Link></div>
-      <div className="hero-checks public-enter" style={enterDelay(280)}>{heroChecks.map((check) => <span key={check}><CheckCircle2 />{check}</span>)}</div>
-    </div>
-    <HeroVisual />
-  </section>;
-}
+/**
+ * Lista numerada sobre tinta. La herramienta activa (por puntero o foco) se
+ * ilumina, su número pasa a la izquierda y a la derecha cambian la foto y su
+ * explicación, que entra por la izquierda.
+ */
+function ToolsSection({ eyebrow, title, developer = false }: { eyebrow: string; title: string; developer?: boolean }) {
+  const [active, setActive] = useState(0);
+  const items = developer ? developerTools : tools;
+  const tool = items[active];
 
-function ToolsSection({ eyebrow, title }: { eyebrow: string; title: string }) {
-  return <section className="landing-section">
-    <SectionTitle eyebrow={eyebrow}>{title}</SectionTitle>
-    <StaggerContainer className="feature-grid">
-      {tools.map(({ icon: Icon, ...tool }) => <StaggerItem key={tool.title} whileHover={CARD_HOVER} transition={CARD_HOVER_TRANSITION}>
-        <Spotlight asChild>
-          <article className="feature-card">
-            <div className="icon-box"><Icon /></div>
-            <h3>{tool.title}</h3>
-            <p>{tool.text}</p>
-            <Link href={tool.href} aria-label={`Más información sobre ${tool.title.replace('\n', ' ')}`}>Saber más <ArrowRight /></Link>
-          </article>
-        </Spotlight>
-      </StaggerItem>)}
-    </StaggerContainer>
-  </section>;
-}
-
-function RolesSection() {
-  return <section className="landing-section roles-section">
-    <SectionTitle eyebrow="PARA CADA ROL, UNA EXPERIENCIA PENSADA PARA TI">Encuentra tu forma de operar</SectionTitle>
-    <StaggerContainer className="role-grid">
-      {(Object.keys(roleCopy) as LandingRole[]).map((key) => {
-        const role = roleCopy[key];
-        const Icon = role.icon;
-        return <StaggerItem key={key} from="scale" className="role-grid-item" whileHover={CARD_HOVER} transition={CARD_HOVER_TRANSITION}>
-          <Spotlight asChild>
-            <Link href={role.href} className="role-card">
-              <div className="role-card-content"><h3>{role.label}</h3><p>{role.text}</p><strong>Conocer más <ArrowRight /></strong></div>
-              <div className="role-art" aria-hidden="true"><Icon /></div>
+  return <section className={cn('lp-tools', developer && 'lp-tools--technical')}>
+    <div className="lp-shell">
+      <div className="lp-tools-top">
+        <p>{eyebrow}</p>
+        <h2>{title}</h2>
+      </div>
+      <div className="lp-tools-body">
+        <span className="lp-tools-index" aria-hidden="true">{pad(active)}</span>
+        <ol className="lp-tools-list">
+          {items.map((item, index) => <li key={item.href}>
+            <Link
+              href={item.href}
+              className={cn('lp-tools-item', index === active && 'is-active')}
+              aria-current={index === active ? 'true' : undefined}
+              onPointerEnter={() => setActive(index)}
+              onFocus={() => setActive(index)}
+            >
+              {item.name}<sup>{pad(index)}</sup>
             </Link>
-          </Spotlight>
-        </StaggerItem>;
-      })}
-    </StaggerContainer>
+          </li>)}
+        </ol>
+        <div className="lp-tools-aside">
+          <div className="lp-tools-photo">
+            <AnimatePresence initial={false}>
+              <motion.div key={active} className="lp-tools-photo-layer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
+                <Image src={tool.image} alt="" fill sizes="(max-width: 900px) 90vw, 420px" />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <span className="lp-chip lp-chip--brand lp-tools-chip">{tool.title}</span>
+          <div className="lp-tools-detail" aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p key={active} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={SLIDE_TRANSITION}>
+                {tool.detail}
+              </motion.p>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>;
 }
 
+/** Bloque rosa: pregunta grande, perfiles a la izquierda y una vista de ejemplo del panel. */
+function RolesSection() {
+  return <section className="lp-roles">
+    <div className="lp-shell">
+      <div className="lp-roles-head">
+        <h2>¿Puede una sola plataforma ordenar toda tu red?</h2>
+        <Link href="/register" className="lp-round-link lp-round-link--cream" aria-label="Crear una cuenta"><ArrowUpRight aria-hidden="true" /></Link>
+      </div>
+      <div className="lp-roles-body">
+        <div className="lp-roles-left">
+          <StaggerContainer className="lp-roles-list">
+            {ROLE_KEYS.map((key) => {
+              const role = roleCopy[key];
+              return <StaggerItem key={key} from="left">
+                <Spotlight asChild>
+                  <Link href={role.href} className="role-card">
+                    <strong>{role.label}</strong>
+                    <span>{role.text}</span>
+                  </Link>
+                </Spotlight>
+              </StaggerItem>;
+            })}
+          </StaggerContainer>
+          <div className="lp-roles-stat">
+            <PortraitGroup />
+            <strong>3</strong>
+            <p>perfiles, cada uno con su propia experiencia</p>
+          </div>
+        </div>
+        <BalancePreview />
+      </div>
+    </div>
+  </section>;
+}
+
+/** Vista de ejemplo del panel: saldo disponible y último envío. */
+function BalancePreview({ role = 'aliados' }: { role?: LandingRole }) {
+  return <div className="lp-roles-preview" role="img" aria-label="Vista de ejemplo del panel de FondosEG: saldo disponible y último envío">
+    <div className="lp-preview-balance">
+      <div className="lp-preview-top">
+        <DashboardLogo size="sm" iconClassName="h-7 w-7" labelClassName="text-lg" />
+        <div className="lp-preview-profile">
+          <span className="lp-chip lp-chip--brand">Vista de ejemplo</span>
+          <Image src={marketingPortraits[role]} alt="" width={52} height={52} />
+        </div>
+      </div>
+      <p>Saldo disponible</p>
+      <strong>2.409.000 <small>XAF</small></strong>
+    </div>
+    <div className="lp-preview-transfer">
+      <div><span>Último envío</span><strong>Completado</strong></div>
+      <b>150.000 <small>XAF</small></b>
+    </div>
+  </div>;
+}
+
+const WEBHOOK_SAMPLE = `{
+  "event": "transfer.completed",
+  "amount": 150000,
+  "currency": "XAF"
+}`;
+
+/** Vista de ejemplo para developers: el aviso de un webhook. */
+function WebhookPreview() {
+  return <div className="lp-roles-preview" role="img" aria-label="Vista de ejemplo de un aviso de webhook de FondosEG">
+    <div className="lp-preview-balance">
+      <div className="lp-preview-top">
+        <DashboardLogo size="sm" iconClassName="h-7 w-7" labelClassName="text-lg" />
+        <div className="lp-preview-profile">
+          <span className="lp-chip lp-chip--brand">Vista de ejemplo</span>
+          <Webhook className="lp-webhook-icon" aria-hidden="true" />
+        </div>
+      </div>
+      <p>Aviso de webhook</p>
+      <pre className="lp-preview-code"><code>{WEBHOOK_SAMPLE}</code></pre>
+    </div>
+    <div className="lp-preview-transfer">
+      <div><span>Entrega</span><strong>Recibido</strong></div>
+      <b>200 <small>OK</small></b>
+    </div>
+  </div>;
+}
+
+/** Héroe de cada perfil: mismo esquema que el de la portada. */
+function RoleHero({ role }: { role: LandingRole }) {
+  const copy = roleCopy[role];
+  const isDevelopers = role === 'developers';
+  return <section className="lp-hero lp-hero--role">
+    <div className="lp-hero-grid" aria-hidden="true"><i /><i /><i /></div>
+    <div className="lp-hero-inner">
+      <div className="lp-hero-headline public-enter" style={enterDelay(0)}>
+        <span className="lp-chip lp-chip--cream lp-hero-tag">Para {copy.label.toLowerCase()}</span>
+        <h1 className="lp-hero-title--role">
+          {copy.heading[0]} <span className="lp-hero-dots" aria-hidden="true"><i /><i /><i /></span>
+          <br className="lp-hero-break" />
+          {' '}{copy.heading[1]}
+        </h1>
+      </div>
+      <p className="lp-hero-lead public-enter" style={enterDelay(80)}>{copy.text}</p>
+      <div className="lp-hero-card public-enter public-enter--visual" style={enterDelay(160)}>
+        <div className="lp-hero-card-back" aria-hidden="true" />
+        <div className="lp-hero-card-front">
+          <div className="lp-hero-card-media">
+            <Image src={isDevelopers ? developerArtwork.editor : marketingPortraits[role]} alt="" fill preload sizes="(max-width: 720px) 92vw, 640px" />
+          </div>
+          <div className="lp-hero-card-foot">
+            <p>{isDevelopers ? <>API y webhooks<br />para tu aplicación.</> : <>{copy.label}:<br />todo en un solo lugar.</>}</p>
+            <div className="lp-hero-card-actions">
+              <Link className="lp-btn lp-btn--ghost" href={isDevelopers ? '/developers-portal' : '/login'}>{isDevelopers ? 'Abrir portal' : 'Iniciar sesión'}</Link>
+              <Link className="lp-btn lp-btn--brand" href={isDevelopers ? '/documentation' : '/register'}>{isDevelopers ? 'Ver documentación' : 'Crear una cuenta'}</Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
+/** Bloque rosa de cada perfil: su pregunta, tres claves y una vista de ejemplo. */
+function RoleFocusSection({ role }: { role: LandingRole }) {
+  const copy = roleCopy[role];
+  const isDevelopers = role === 'developers';
+  return <section className="lp-roles">
+    <div className="lp-shell">
+      <div className="lp-roles-head">
+        <h2>{copy.question}</h2>
+        <Link href={isDevelopers ? '/documentation#webhooks' : '/register'} className="lp-round-link lp-round-link--cream" aria-label={isDevelopers ? 'Ver guía de webhooks' : 'Crear una cuenta'}><ArrowUpRight aria-hidden="true" /></Link>
+      </div>
+      <div className="lp-roles-body">
+        <div className="lp-roles-left">
+          <StaggerContainer className="lp-roles-list">
+            {copy.highlights.map((item, index) => <StaggerItem key={item.title} from="left">
+              <div className="lp-focus-item">
+                <strong><sup>{pad(index)}</sup>{item.title}</strong>
+                <span>{item.text}</span>
+              </div>
+            </StaggerItem>)}
+          </StaggerContainer>
+          <nav className="lp-roles-others" aria-label="Otros perfiles">
+            <p>Otros perfiles</p>
+            <div>
+              {ROLE_KEYS.filter((key) => key !== role).map((key) => <Link key={key} className="lp-chip lp-chip--cream" href={roleCopy[key].href}>{roleCopy[key].label}</Link>)}
+            </div>
+          </nav>
+        </div>
+        {isDevelopers ? <WebhookPreview /> : <BalancePreview role={role} />}
+      </div>
+    </div>
+  </section>;
+}
+
+/** Cuatro garantías en una franja partida por líneas finas. */
 function TrustSection() {
-  return <section className="landing-section">
-    <SectionTitle eyebrow="CONFIANZA EN CADA MOVIMIENTO">Infraestructura sólida para operaciones seguras</SectionTitle>
-    <StaggerContainer className="trust-grid">
-      {trust.map(({ icon: Icon, ...item }) => <StaggerItem key={item.title} from="left">
-        <Spotlight asChild>
-          <article className="trust-card"><div><Icon /></div><section><h3>{item.title}</h3><p>{item.text}</p></section></article>
-        </Spotlight>
-      </StaggerItem>)}
-    </StaggerContainer>
+  return <section className="lp-trust">
+    <div className="lp-shell">
+      <div className="lp-section-head">
+        <p>Confianza en cada movimiento</p>
+        <h2>Infraestructura sólida para operaciones seguras</h2>
+      </div>
+      <StaggerContainer className="lp-trust-grid">
+        {trust.map((item, index) => <StaggerItem key={item.title}>
+          <Spotlight asChild>
+            <article className="trust-card"><span>{pad(index)}</span><h3>{item.title}</h3><p>{item.text}</p></article>
+          </Spotlight>
+        </StaggerItem>)}
+      </StaggerContainer>
+    </div>
   </section>;
 }
 
-function CtaSection() {
+/** Cierre en tinta: invitación a contactar y crear una cuenta (parte alta del pie). */
+function CtaSection({ developer = false }: { developer?: boolean }) {
+  const href = developer ? '/developers-portal/register' : '/register';
+  const label = developer ? 'Crear cuenta de desarrollador' : 'Crear una cuenta';
   return <ScaleIn>
     <section className="cta-section">
       <BorderBeam />
-      <div><h2>Comienza con <span>FondosEG</span></h2><p>Crea tu cuenta y consulta las herramientas disponibles<br/>para gestionar tus operaciones con claridad.</p></div>
-      <div className="cta-actions"><Link className="btn-primary" href="/register">Crear una cuenta <ArrowRight /></Link><p>{['Acceso web', 'Sin instalación', 'Seguimiento de operaciones'].map((item) => <span key={item}><CheckCircle2 />{item}</span>)}</p></div>
+      <div className="lp-cta-brand">
+        <DashboardLogo size="md" labelClassName="text-2xl" />
+        <Link href={href} className="lp-round-link lp-round-link--brand" aria-label={label}><ArrowUpRight aria-hidden="true" /></Link>
+      </div>
+      <div className="lp-cta-copy">
+        <h2>{developer ? '¿Necesitas ayuda con tu integración?' : 'Nos encantaría ayudarte a ordenar tus operaciones.'}</h2>
+        <div className="lp-cta-row">
+          <a href="mailto:soporte@fondoseg.com">soporte@fondoseg.com</a>
+          {!developer && <PortraitGroup />}
+          <Link className="lp-btn lp-btn--brand" href={href}>{label}</Link>
+        </div>
+        <p>{(developer ? ['Documentación API', 'Webhooks firmados'] : ['Acceso web', 'Sin instalación', 'Seguimiento de operaciones']).map((item) => <span key={item}><CheckCircle2 aria-hidden="true" />{item}</span>)}</p>
+      </div>
     </section>
   </ScaleIn>;
 }
 
+const FOOTER_COLUMNS = [
+  { title: 'Producto', links: [{ label: 'Funciones', href: '/landing/funciones' }, { label: 'Seguridad', href: '/landing/seguridad' }, { label: 'Precios', href: '/landing/precios' }, { label: 'Novedades', href: '/landing/novedades' }] },
+  { title: 'Para gestores', links: [{ label: 'Dashboard', href: '/landing/dashboard' }, { label: 'Liquidaciones', href: '/landing/liquidaciones' }, { label: 'Reportes', href: '/landing/reportes' }, { label: 'Soporte', href: '/landing/soporte' }] },
+  { title: 'Developers', links: [{ label: 'Documentación', href: '/documentation' }, { label: 'API Reference', href: '/landing/api-reference' }, { label: 'Sandbox', href: '/landing/sandbox' }, { label: 'Estado de API', href: '/landing/estado-api' }] },
+  { title: 'Legal', links: [{ label: 'Términos y condiciones', href: '/landing/terminos' }, { label: 'Política de privacidad', href: '/landing/privacidad' }, { label: 'Cumplimiento', href: '/landing/cumplimiento' }, { label: 'Cookies', href: '/landing/cookies' }] },
+];
+
+const SOCIAL_LINKS = [
+  { label: 'Facebook', href: 'https://facebook.com/fondoseg' },
+  { label: 'LinkedIn', href: 'https://linkedin.com/company/fondoseg' },
+  { label: 'X', href: 'https://x.com/fondoseg' },
+  { label: 'YouTube', href: 'https://youtube.com/@FondosEG' },
+];
+
+/** Pie en tinta: columnas de enlaces y la marca a gran tamaño con sus píldoras. */
+function Footer() {
+  return <footer className="lp-footer">
+    <div className="lp-shell">
+      <div className="lp-footer-cols">
+        <div className="lp-footer-about">
+          <p>FondosEG<br />Transferencias, saldos y seguimiento de operaciones en una sola plataforma.</p>
+          <p className="lp-footer-social">{SOCIAL_LINKS.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label}</a>)}</p>
+        </div>
+        {FOOTER_COLUMNS.map((column) => <nav key={column.title} aria-label={column.title}>
+          <h4>{column.title}</h4>
+          {column.links.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+        </nav>)}
+      </div>
+      <div className="lp-wordmark" aria-hidden="true">
+        <span>FondosEG</span>
+        <i className="lp-chip lp-chip--cream lp-wordmark-chip lp-wordmark-chip--a">Seguimiento claro</i>
+        <i className="lp-chip lp-chip--brand lp-wordmark-chip lp-wordmark-chip--b">Transferencias</i>
+        <i className="lp-chip lp-chip--rose lp-wordmark-chip lp-wordmark-chip--c">Acceso web</i>
+      </div>
+      <p className="lp-copyright">© {new Date().getFullYear()} FondosEG. Todos los derechos reservados.</p>
+    </div>
+  </footer>;
+}
+
 export function LandingPage() {
-  return <Shell>
+  return <PublicMarketingLayout>
     <HeroSection />
-    <ToolsSection eyebrow="TODO LO QUE NECESITAS" title="Potentes herramientas para mover tu negocio" />
+    <HighlightsStrip />
+    <ToolsSection eyebrow="Pensado para la claridad, el control y la operación diaria" title="¿Puede una sola cuenta simplificar tu operación?" />
     <RolesSection />
     <TrustSection />
     <CtaSection />
-  </Shell>;
+  </PublicMarketingLayout>;
 }
 
 export function RoleLandingPage({ role }: { role: LandingRole }) {
-  const copy = roleCopy[role];
+  const { tools: toolsCopy } = roleCopy[role];
   const isDevelopers = role === 'developers';
-  return <Shell>
-    <section className="role-detail">
-      <div className="public-enter">
-        <span className="hero-pill"><i aria-hidden="true" />{copy.label}</span>
-        <h1>{copy.title}</h1>
-        <p>{copy.text} FondosEG reúne control, seguridad y trazabilidad en una experiencia creada para tu equipo.</p>
-        <div className="hero-buttons"><Link className="btn-primary" href="/register">Crear una cuenta <ArrowRight/></Link><Link className="demo-button" href={isDevelopers ? '/developers-portal' : '/login'}>{isDevelopers ? 'Abrir portal' : 'Iniciar sesión'}</Link></div>
-      </div>
-      <div className="role-detail-card public-enter" style={enterDelay(140)}>
-        <h2>{copy.label}</h2>
-        {roleHighlights.map((item) => <p key={item}><CheckCircle2 />{item}</p>)}
-      </div>
-    </section>
-    <ToolsSection eyebrow="TODO EN UN SOLO LUGAR" title="La infraestructura para avanzar con confianza" />
-  </Shell>;
+  return <PublicMarketingLayout>
+    <RoleHero role={role} />
+    <HighlightsStrip />
+    <ToolsSection eyebrow={toolsCopy.eyebrow} title={toolsCopy.title} developer={isDevelopers} />
+    <RoleFocusSection role={role} />
+    <TrustSection />
+    <CtaSection developer={isDevelopers} />
+  </PublicMarketingLayout>;
 }

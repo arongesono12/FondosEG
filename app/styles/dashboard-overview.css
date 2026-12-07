@@ -115,12 +115,39 @@
 .overview-operations-corner { grid-column: -2 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
 .overview-operations-heading h2 { font-size: 14px; font-weight: 500; }
 .overview-operations-heading > div > span { display: block; margin-top: 3px; font-size: 11px; color: #b4bdcd; }
-.overview-operation-tabs { position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; justify-self: start; border: 5px solid var(--background); border-top: 0; padding: 7px 5px 5px; margin-top: -1px; border-radius: 0 0 25px 25px; background: var(--background); align-self: start; }
-/* Los hombros de la tarjeta se redondean hacia la barra, como en la referencia. */
+.overview-operation-tabs {
+  --tabs-shoulder: 96px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  align-self: start;
+  margin-top: -1px;
+  padding: 8px 10px 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--background);
+}
+/* Hombros de la pestaña: la banda clara baja en una curva suave hasta la
+   tinta, la misma forma que la franja de la landing. Se dibujan con una
+   máscara SVG sobre el color de fondo (sin degradados radiales, que dejaban
+   rayas y cortes) y solapan 1px con la pestaña para no dejar costura. */
 .overview-operation-tabs::before,
-.overview-operation-tabs::after { content: ''; position: absolute; top: 0; width: 40px; height: 40px; pointer-events: none; }
-.overview-operation-tabs::before { left: -45px; background: radial-gradient(circle at bottom left, var(--dashboard-ink) 39.5px, var(--background) 40px); }
-.overview-operation-tabs::after { right: -45px; background: radial-gradient(circle at bottom right, var(--dashboard-ink) 39.5px, var(--background) 40px); }
+.overview-operation-tabs::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--tabs-shoulder);
+  background: var(--background);
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M78 0C100 0 112 8 126 24L144 44C154 55 166 60 184 60H200V0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M78 0C100 0 112 8 126 24L144 44C154 55 166 60 184 60H200V0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.overview-operation-tabs::before { right: calc(100% - 1px); }
+.overview-operation-tabs::after { left: calc(100% - 1px); transform: scaleX(-1); }
 .overview-operation-tabs button { display: flex; justify-content: center; align-items: center; gap: 9px; padding: 9px 15px; color: var(--foreground); border-radius: var(--app-control-radius); font-size: 12px; white-space: nowrap; }
 .overview-operation-tabs button > span { font-family: var(--font-fondoseg-secondary); font-size: 12px; }
 .overview-operation-tabs button.is-active { background: var(--dashboard-brand); color: #fff; box-shadow: 0 3px 12px color-mix(in srgb, var(--primary) 22%, transparent); }

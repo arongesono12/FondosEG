@@ -19,7 +19,7 @@
 }
 /* La cabecera fija mide ~100px: sin este margen, el foco o un ancla quedaban
    tapados por ella (WCAG 2.2 SC 2.4.11). */
-html:has(.landing-root){scroll-padding-top:112px}
+html:has(.landing-root){scroll-padding-top:88px}
 .dark .landing-root{color-scheme:dark}
 .landing-root>*{position:relative;z-index:1}
 .landing-skip-link{position:absolute;z-index:100;top:10px;left:10px;padding:10px 14px;border-radius:var(--app-control-radius);background:var(--surface);color:var(--foreground);transform:translateY(-150%)}
@@ -146,3 +146,6 @@ html:has(.landing-root){scroll-padding-top:112px}
   [data-reveal],
   [data-reveal] [style*="opacity"] { opacity: 1 !important; transform: none !important; }
 }
+
+/* Animaciones de entrada `animate-fade-slide-in-*` (globals.css). */
+@media (prefers-reduced-motion:reduce){[class*="animate-fade-slide-in"]{animation:none}}

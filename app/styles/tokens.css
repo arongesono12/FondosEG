@@ -6,12 +6,12 @@
 
 /* --- Superficies (modo claro) --- */
 :root {
-  /* Pareja tipográfica del producto: Poppins 600 para títulos y cifras grandes,
-     Plus Jakarta Sans para cuerpo, tablas, gráficos y etiquetas.
+  /* Tipografía única del producto: Plus Jakarta Sans para títulos, cifras,
+     cuerpo, tablas, gráficos y etiquetas (la misma del navbar).
      `dashboard-system.css` reexpone estos dos tokens como
      --dashboard-font-heading / --dashboard-font-body; no declares familias
      sueltas fuera de aquí. */
-  --font-fondoseg-primary: "Poppins", sans-serif;
+  --font-fondoseg-primary: "Plus Jakarta Sans", sans-serif;
   --font-fondoseg-secondary: "Plus Jakarta Sans", sans-serif;
   /* Códigos de transferencia, referencias y API keys. Antes apuntaba a Roboto,
      que no es monoespaciada: los dígitos no alineaban en columna. */
@@ -212,7 +212,14 @@
    translúcido, 26px de radio y sin sombra, en tema claro y oscuro. Los
    valores replican los de `.dashboard-public-page` (dashboard-system.css). */
 :root {
+  --marketing-cream: #f7f4ee;
+  --marketing-rose: color-mix(in srgb, #ec4899 30%, white);
+  --marketing-on-rose: #4c0519;
+  --marketing-heading-tracking: -.05em;
+  --marketing-grid-line: color-mix(in srgb, var(--foreground) 9%, transparent);
+  --marketing-editorial-bg: color-mix(in srgb, var(--marketing-cream) 70%, var(--background));
   --marketing-ink: #0f172a;
+  --product-nav-surface: var(--marketing-ink);
   --marketing-on-ink: #f8fafc;
   --marketing-ink-muted: #ffffffcb;
   --marketing-ink-tint: #ffffff17;
@@ -243,4 +250,9 @@
     radial-gradient(circle at 94% 22%, rgba(246, 0, 112, .19), transparent 22%),
     radial-gradient(circle at 8% 58%, rgba(23, 104, 255, .08), transparent 25%),
     linear-gradient(180deg, #020611 0%, #030918 52%, #020611 100%);
+}
+
+.dark {
+  --product-nav-surface: var(--marketing-cream);
+  --marketing-editorial-bg: color-mix(in srgb, var(--marketing-ink) 60%, var(--background));
 }

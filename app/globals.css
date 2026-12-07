@@ -8,6 +8,17 @@
 /* Tailwind @theme bridge */
 @theme {
   --font-sans: var(--font-fondoseg-primary);
+  /* Hero de la landing (components/ui/responsive-hero-banner.tsx). */
+  --animate-fade-slide-in-1: fadeSlideIn 0.8s ease-out 0.1s both;
+  --animate-fade-slide-in-2: fadeSlideIn 0.8s ease-out 0.2s both;
+  --animate-fade-slide-in-3: fadeSlideIn 0.8s ease-out 0.3s both;
+  --animate-fade-slide-in-4: fadeSlideIn 0.8s ease-out 0.4s both;
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   --font-mono: var(--font-fondoseg-mono);
   --font-serif: var(--font-fondoseg-primary);
 
@@ -236,25 +247,16 @@
 @import "./styles/dashboard-responsive.css";
 @import "./styles/cookie-consent.css";
 
-/* Shared Marketing Background — sólo auth. */
-.auth-public-page, .dashboard-public-page {
-  background-color: var(--marketing-page-base);
-  background-image: var(--marketing-page-background);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-.dark .dashboard-public-page.main-container {
-  background-color: var(--marketing-page-base);
-  background-image: var(--marketing-page-background);
-}
-@media (max-width: 1023.98px), (hover: none) and (pointer: coarse) {
-  .auth-public-page, .dashboard-public-page { background-attachment: scroll; }
-}
+/* Cabecera de muescas del dashboard: va la última porque reescribe la
+   carcasa anterior (fondo, relleno y radio). */
+@import "./styles/dashboard-notch.css";
 
-/* Landing, información, legales y documentación comparten el fondo liso del
-   dashboard (--background, claro u oscuro según el tema): las tarjetas de
-   tinta son las que dan el contraste, como en el panel. */
+/* Vistas de sección de la landing: van al final porque anulan la superficie
+   de tarjeta de marketing-cards.css dentro de estas secciones. */
+@import "./styles/landing-sections.css";
+
+@import "./styles/product-editorial.css";
+
 .landing-root, .info-page, .legal-page, .documentation-page {
   background-color: var(--background);
   background-image: none;

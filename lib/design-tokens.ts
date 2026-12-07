@@ -118,8 +118,8 @@ export const colors = {
 } as const;
 
 export const fonts = {
-  /** Títulos y cifras grandes (KPIs), peso 600. */
-  primary: '"Poppins", sans-serif',
+  /** Títulos y cifras grandes (KPIs), peso 600. Misma familia que el cuerpo. */
+  primary: '"Plus Jakarta Sans", sans-serif',
   /** Cuerpo, tablas, gráficos y etiquetas. */
   secondary: '"Plus Jakarta Sans", sans-serif',
   /** Códigos de transferencia, referencias y API keys. */

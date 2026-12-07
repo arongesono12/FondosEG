@@ -40,6 +40,7 @@ export default async function PayPaymentRequestPage({ params }: { params: Promis
     return (
       <ErrorScreen
         badge="404"
+        artwork="pago"
         title="Solicitud no encontrada"
         description="Este enlace de pago no existe o ya no es válido. Vuelve a la aplicación del comercio e inicia el pago otra vez."
         actions={[{ href: '/dashboard', label: 'Ir a mi billetera' }]}

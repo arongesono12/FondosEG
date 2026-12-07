@@ -7,6 +7,20 @@
 .auth-card-premium { overflow: hidden; }
 .auth-card-inner { position: relative; }
 
+/* Login y registro: el formulario se integra en su panel, sin el borde, la
+   sombra ni el fondo de la tarjeta de Clerk (tampoco el de su franja
+   inferior). La superficie de tarjeta de system-surfaces.css va con
+   !important; aquí gana por especificidad. Los campos conservan su fondo. */
+.auth-split .auth-card-premium,
+.auth-split .auth-card-inner,
+.auth-split .auth-card-footer {
+  border: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: 0;
+}
+
 .auth-title { font-size: clamp(1.5rem, 1.35rem + 0.7vw, 1.75rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--auth-fg); }
 .auth-subtitle { font-size: 0.9375rem; line-height: 1.6; color: var(--auth-muted-fg); }
 .auth-label { font-weight: 500; color: var(--auth-fg); }
@@ -115,4 +129,114 @@
 
 @media (prefers-reduced-motion: reduce) {
   .auth-input, .auth-submit, .auth-social, .auth-footer-link, .onboarding-role, .onboarding-step-dot { transition: none; }
+}
+
+.auth-split {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: start;
+  gap: 12px;
+  padding: 12px;
+  background: var(--background);
+}
+
+/* Panel del formulario: una caja redondeada con línea fina, como el panel
+   derecho; el formulario (Clerk) queda centrado dentro, sin borde propio. */
+.auth-form-pane {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  border: 1px solid var(--marketing-grid-line);
+  border-radius: 26px;
+}
+
+.auth-form-flow {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding-block: clamp(1rem, 4vh, 3rem);
+}
+
+/* Panel editorial: titular arriba a la izquierda; debajo, la foto en
+   una ventana inclinada que se sale por la esquina inferior derecha. */
+.auth-editorial {
+  position: relative;
+  display: flex;
+  min-height: 560px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: clamp(28px, 4.4vw, 64px);
+  background: var(--marketing-rose);
+  color: var(--marketing-on-rose);
+}
+
+.auth-editorial-copy { position: relative; z-index: 1; max-width: 480px; }
+
+.auth-editorial-quote {
+  color: var(--marketing-on-rose);
+  font-size: clamp(28px, 3.1vw, 44px);
+  font-weight: 500;
+  letter-spacing: var(--marketing-heading-tracking, -.05em);
+  line-height: 1.06;
+}
+
+.auth-editorial-window { position: relative; margin-top: 40px; }
+
+.auth-editorial-card {
+  overflow: hidden;
+  padding: 8px;
+  border-radius: 24px;
+  background: var(--marketing-ink);
+  color: var(--marketing-on-ink);
+  box-shadow: 0 30px 90px rgb(15 23 42 / .35);
+}
+
+/* Barra de ventana: tres puntos y la ruta, como una app abierta. */
+.auth-editorial-bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px 12px; user-select: none; }
+.auth-editorial-bar i { width: 8px; height: 8px; border-radius: 999px; background: rgb(255 255 255 / .35); }
+.auth-editorial-bar i:nth-child(2) { background: rgb(255 255 255 / .25); }
+.auth-editorial-bar i:nth-child(3) { background: rgb(255 255 255 / .15); }
+.auth-editorial-bar span { margin-left: 12px; color: rgb(255 255 255 / .5); font-family: var(--font-fondoseg-mono); font-size: 10px; letter-spacing: .06em; }
+
+.auth-editorial-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 17px;
+  background: #9e3915;
+}
+
+.auth-editorial-photo img { object-fit: cover; object-position: center top; }
+
+@media (min-width: 860px) {
+  .auth-split {
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+    grid-template-rows: minmax(calc(100dvh - 24px), 1fr);
+    gap: 24px;
+  }
+  .auth-form-pane { padding-inline: clamp(24px, 4vw, 64px); }
+  .auth-form-flow { justify-content: center; }
+  .auth-editorial { min-height: 0; }
+  .auth-editorial-copy { padding-top: clamp(0px, 3vh, 48px); }
+  /* La ventana se ancla abajo, girada desde su esquina inferior izquierda,
+     y se sale del panel por abajo y por la derecha. */
+  .auth-editorial-window {
+    position: absolute;
+    bottom: clamp(-150px, -9vw, -90px);
+    left: 12%;
+    width: 108%;
+    margin: 0;
+    transform: rotate(-3deg);
+    transform-origin: bottom left;
+  }
+}
+
+@media (min-width: 860px) and (max-height: 760px) {
+  .auth-editorial-window { width: 92%; }
 }

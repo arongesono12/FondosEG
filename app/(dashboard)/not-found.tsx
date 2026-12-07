@@ -4,6 +4,7 @@ export default function DashboardNotFound() {
   return (
     <ErrorScreen
       badge="404"
+      artwork="panel"
       title="Página no encontrada"
       description="La ruta del dashboard no existe o fue movida. Revisa el enlace o vuelve al panel principal."
       actions={[

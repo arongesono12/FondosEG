@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PublicMarketingLayout } from '@/components/marketing/landing-page';
 import { ApiDocumentation } from '@/components/documentation/api-documentation';
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function DocumentationPage() {
-  return <ApiDocumentation />;
+  return <PublicMarketingLayout><ApiDocumentation /></PublicMarketingLayout>;
 }

@@ -24,8 +24,13 @@ test('public cards use the dashboard ink card tokens', async () => {
 });
 
 test('hero headline is solid text, without a gradient', async () => {
+  // Titular del héroe en texto liso: «Mueve dinero … con velocidad, control … y confianza»,
+  // con píldoras decorativas incrustadas (aria-hidden) entre las palabras.
   const landing = await load('components/marketing/landing-page.tsx');
-  assert.match(landing, /<h1[^>]*>Mueve dinero con velocidad, control y confianza<\/h1>/);
+  assert.match(landing, /<h1>\s*Mueve dinero [\s\S]*?con velocidad,[\s\S]*?control [\s\S]*? y confianza\s*<\/h1>/);
+
+  const sections = withoutComments(await load('app/styles/landing-sections.css'));
+  assert.doesNotMatch(sections, /background-clip:\s*text/);
 
   const css = withoutComments(await load('app/styles/landing.css'));
   assert.doesNotMatch(css, /background-clip:\s*text/);
@@ -61,7 +66,6 @@ test('interactive landing cards get the pointer spotlight without changing the c
   assert.match(effects, /requestAnimationFrame/);
 
   const landing = await load('components/marketing/landing-page.tsx');
-  assert.match(landing, /<Spotlight asChild>\s*<article className="feature-card">/);
   assert.match(landing, /<Spotlight asChild>\s*<Link href=\{role\.href\} className="role-card">/);
   assert.match(landing, /<Spotlight asChild>\s*<article className="trust-card">/);
 

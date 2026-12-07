@@ -31,7 +31,7 @@ export const clerkAppearance = {
     colorDanger: '#e11d48',
     colorSuccess: '#10b981',
     colorWarning: '#f59e0b',
-    // Hereda Poppins/Plus Jakarta Sans ya cargadas por el layout: no añade otra fuente
+    // Hereda Plus Jakarta Sans, ya cargada por el layout: no añade otra fuente
     // de red sólo para la pantalla de acceso.
     fontFamily: 'inherit',
     fontFamilyButtons: 'inherit',
@@ -55,6 +55,8 @@ export const clerkAppearance = {
 
     socialButtonsBlockButton: 'auth-social',
     dividerRow: 'auth-divider',
+    // Franja inferior de la tarjeta («¿No tienes cuenta?», «Secured by»).
+    footer: 'auth-card-footer',
     footerAction: 'auth-footer-action',
     footerActionLink: 'auth-footer-link',
   },

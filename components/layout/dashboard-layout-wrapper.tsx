@@ -5,9 +5,11 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useClerk } from '@clerk/nextjs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { cn, getInitials } from '@/lib/utils';
+import { getInitials } from '@/lib/utils';
 import { useAppStore } from '@/lib/store';
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useTheme } from "@/components/theme-provider";
+import { NotchHeader, type NotchItemData } from "@/components/ui/adaptive-notch-navigation-bar";
 import { DashboardLogo } from './dashboard-logo';
 import { 
   DropdownMenu,
@@ -31,10 +33,10 @@ import {
   AlertTriangle,
   FileText,
   ShieldCheck,
-  MoreHorizontal,
+  Moon,
+  Sun,
 } from '@/components/ui/hugeicons';
 import dynamic from 'next/dynamic';
-import { HeaderSearch } from './header-search';
 import { NotificationsDropdown } from './notifications-dropdown';
 import type { CookieConsentPreferences } from './cookie-consent-modal';
 import { getUnreadNotificationCount, getClientUnreadNotificationCount, getAdminUnreadNotificationCount } from '@/modules/notifications/http/client';
@@ -125,8 +127,12 @@ const COOKIE_CONSENT_GLOBAL_STORAGE_KEY = `${COOKIE_CONSENT_STORAGE_KEY_PREFIX}:
 const COOKIE_CONSENT_COOKIE_NAME = 'fondoseg_cookie_consent';
 const COOKIE_CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 400;
 
-// Enlaces que caben en línea en la cabecera de escritorio por debajo de 1280px.
-const DESKTOP_INLINE_NAV_ITEMS = 5;
+// Controles redondos de las muescas de la cabecera: caben en los 40px de alto
+// de la muesca y se leen sobre su fondo (zinc-950 en claro, zinc-200 en oscuro).
+const NOTCH_ACTION_CLASSES =
+  "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-600 dark:hover:bg-zinc-300 dark:hover:text-zinc-950 dark:focus-visible:ring-zinc-500";
+const NOTCH_BADGE_CLASSES =
+  "absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--state-danger)] px-1 text-[10px] font-bold leading-none text-white";
 
 type CookieConsentStatus = 'accepted' | 'rejected' | 'configured';
 
@@ -220,6 +226,7 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
   const router = useRouter();
   const searchParams = useSearchParams();
   const { signOut } = useClerk();
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -229,7 +236,6 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
     essential: true,
     preferences: true,
   });
-  const [scrolled, setScrolled] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
   const [lowBalance, setLowBalance] = useState(false);
   const [usersPanelOpen, setUsersPanelOpen] = useState(false);
@@ -297,42 +303,14 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
     setCookieConsentOpen(false);
   }, [mounted, user?.id]);
 
-  useEffect(() => {
-    const mainArea = document.querySelector('main');
-    if (!mainArea) return;
-
-    // Listener pasivo + rAF: el handler cambia la altura de la cabecera, así que
-    // sin acotarlo provoca layout en cada evento de scroll.
-    let frame = 0;
-    const handleScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        setScrolled(mainArea.scrollTop > 10);
-        frame = 0;
-      });
-    };
-
-    mainArea.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      mainArea.removeEventListener('scroll', handleScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  // El contenedor desplazable NO es el mismo en los dos tamaños:
-  //   - Móvil: `<main>`, porque la carcasa mide el alto exacto de la pantalla
-  //     y `.dashboard-public-page` es `overflow: hidden`.
-  //   - Escritorio: el documento, para que la barra de scroll salga en el
-  //     borde de la ventana y no dentro de la tarjeta.
-  // Se actúa sobre los dos: el que no esté desplazándose ignora la llamada.
+  // Con la cabecera de muescas la carcasa ocupa la ventana entera y el único
+  // contenedor desplazable, en todos los tamaños, es `<main>`.
   const scrollMainToTop = useCallback(() => {
     document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   useEffect(() => {
     document.querySelector('main')?.scrollTo({ top: 0 });
-    window.scrollTo({ top: 0 });
   }, [pathname]);
 
   useVisiblePolling(
@@ -416,34 +394,41 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
         { href: '/history', label: 'Actividad', icon: History },
       ];
 
-  // La barra inferior aloja 4 destinos + un quinto hueco (Buscar, o "Más" si
-  // sobran destinos). Con 8 elementos —el caso de superadmin— cada objetivo
-  // caería a 44px en una pantalla de 360px y el desbordamiento quedaba oculto
-  // tras un scroll horizontal sin ninguna señal visual.
-  const primaryNavItems = navItems.slice(0, 4);
-  const overflowNavItems = navItems.slice(4);
-
-  // Cabecera de escritorio: el mismo reparto, con cinco en línea. Sólo
-  // admin (6) y superadmin (7) llegan a tener «Más».
-  const desktopOverflowNavItems = navItems.slice(DESKTOP_INLINE_NAV_ITEMS);
-
   const isNavItemActive = (href: string) => pathname === href;
 
-  // Menú de usuario de la cabecera móvil. Antes tenía dos ramas según un
-  // parámetro que la única llamada fijaba a `true`: se ha eliminado la rama
-  // muerta (la del parámetro en `false`) y se ha conservado la que sí se
-  // pintaba, arreglando de paso su texto con la codificación rota. El menú de
-  // escritorio vive en la propia cabecera de escritorio, más abajo.
-  const userMenuDropdown = (avatarClassName?: string) => (
+  // Los destinos de la cabecera se identifican por su ruta.
+  // Enlaces de texto sin icono (el único que lo conserva es «Documentación»,
+  // que aquí no aparece).
+  const notchItems: NotchItemData[] = navItems.map(({ href, label }) => ({ id: href, label }));
+  const activeNavHref = navItems.find((item) => isNavItemActive(item.href))?.href ?? '';
+
+  // Los elementos de la cabecera son botones y no <Link>: se precargan a mano
+  // para que la navegación siga siendo inmediata.
+  const navPrefetchKey = navItems.map((item) => item.href).join('|');
+  useEffect(() => {
+    navPrefetchKey.split('|').forEach((href) => router.prefetch(href));
+  }, [navPrefetchKey, router]);
+
+  const handleNavSelect = useCallback((href: string) => {
+    if (href === '/dashboard') scrollMainToTop();
+    router.push(href);
+  }, [router, scrollMainToTop]);
+
+  const isDarkTheme = mounted && resolvedTheme === 'dark';
+
+  // Menú de usuario: el mismo en la muesca de escritorio y en la isla
+  // compacta. Cada una pasa su propia ref para que el foco vuelva al
+  // disparador visible al cerrar «Usuarios conectados».
+  const renderUserMenu = (triggerRef: React.Ref<HTMLButtonElement>, { withThemeItem = false } = {}) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          ref={mobileUserMenuRef}
+          ref={triggerRef}
           type="button"
           aria-label="Menú de usuario"
-          className="dashboard-mobile-user-trigger cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="shrink-0 cursor-pointer rounded-full transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
         >
-          <Avatar className={cn("border border-border/20 shadow-sm", avatarClassName || "h-10 w-10")}>
+          <Avatar className="h-8 w-8 border border-zinc-700 dark:border-zinc-400">
             <AvatarImage src={user?.avatar_url} />
             <AvatarFallback className="bg-brand-gradient text-white font-black text-xs">
               {getInitials(user?.name || 'U')}
@@ -486,6 +471,13 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
             <span>Usuarios conectados</span>
           </DropdownMenuItem>
         )}
+        {/* En teléfonos el interruptor de tema no cabe en la isla. */}
+        {withThemeItem && (
+          <DropdownMenuItem className="sm:hidden" onClick={() => setTheme(isDarkTheme ? 'light' : 'dark')}>
+            {isDarkTheme ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
+            <span>{isDarkTheme ? 'Modo claro' : 'Modo oscuro'}</span>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push('/landing/privacidad')}>
           <ShieldCheck className="mr-2 h-4 w-4" />
@@ -504,332 +496,91 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
     </DropdownMenu>
   );
 
+  const searchButton = (
+    <button type="button" onClick={() => setSearchOpen(true)} aria-label="Buscar" className={NOTCH_ACTION_CLASSES}>
+      <Search className="h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+
+  const notificationsButton = (
+    <NotificationsDropdown
+      notificationCount={notificationCount}
+      onCountChange={setNotificationCount}
+      triggerClassName={NOTCH_ACTION_CLASSES}
+      badgeClassName={NOTCH_BADGE_CLASSES}
+    />
+  );
+
+  const desktopLogo = (
+    <Link href="/dashboard" aria-label="FondosEG dashboard" className="flex h-8.5 items-center" onClick={scrollMainToTop}>
+      <DashboardLogo size="sm" iconClassName="h-7 w-7" labelClassName="text-lg text-zinc-50 dark:text-zinc-950" />
+    </Link>
+  );
+
+  const mobileLogo = (
+    <Link href="/dashboard" aria-label="FondosEG dashboard" className="flex h-8.5 items-center" onClick={scrollMainToTop}>
+      <DashboardLogo size="sm" iconClassName="h-7 w-7" showLabel={false} />
+    </Link>
+  );
+
+  const desktopActions = (
+    <div className="dashboard-notch-actions flex h-8.5 items-center gap-1.5">
+      {searchButton}
+      {notificationsButton}
+      <ThemeToggle />
+      {renderUserMenu(desktopUserMenuRef)}
+    </div>
+  );
+
+  const mobileActions = (
+    <div className="dashboard-notch-actions flex h-8.5 items-center gap-0.5 sm:gap-1.5">
+      {searchButton}
+      {notificationsButton}
+      <ThemeToggle className="hidden sm:inline-flex" />
+      {renderUserMenu(mobileUserMenuRef, { withThemeItem: true })}
+    </div>
+  );
+
   return (
-    <div suppressHydrationWarning className="dashboard-public-page main-container min-h-screen font-sans">
-      
-      {/* Mobile: Full screen card | Desktop: Max width card with rounded top corners */}
-      <div className={cn(
-        "dashboard-shell mx-auto w-full relative flex flex-col",
-        // `min-h` y no `h`: en escritorio la tarjeta ocupa como mínimo el alto
-        // de la ventana —el aspecto de siempre— pero puede crecer con el
-        // contenido, que es lo que permite que el scroll lo lleve el
-        // documento y la barra siga en el borde de la ventana.
-        "lg:max-w-[1440px] lg:min-h-[calc(100vh-4rem)] lg:rounded-[2.5rem] lg:shadow-xl lg:shadow-slate-200/20 dark:lg:shadow-black/20 lg:border lg:border-border/10",
-        "h-dvh lg:h-auto"
-      )}>
-        {/* Top Header Navigation - grid 3 columnas: logo | nav centrado | tools */}
-        <header className={cn(
-          // Capa propia por debajo del velo de los modales (ver tokens.css).
-          "dashboard-desktop-header hidden lg:grid h-20 items-center px-10 border-b border-border/10 shrink-0 z-(--z-header)",
-          "bg-linear-to-b from-white to-slate-50 dark:from-slate-900 dark:to-slate-950",
-          "lg:rounded-t-[2.5rem]",
-          scrolled && "h-16 shadow-lg shadow-black/5"
-        )}>
-          {/* Left: Logo */}
-          <div className="dashboard-desktop-brand-nav flex items-center gap-2">
-            <Link 
-              href="/" 
-              className="flex items-center gap-2"
-              onClick={() => {
-                scrollMainToTop();
-              }}
-            >
-              <DashboardLogo
-                size="md"
-                labelClassName="text-xl md:text-2xl"
-              />
-            </Link>
-          </div>
-
-          {/* Center: Nav pills */}
-          <nav className="dashboard-desktop-nav hidden lg:flex items-center gap-1 justify-center" aria-label="Navegación principal">
-            {navItems.map((item, index) => {
-              const isActive = isNavItemActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={item.href === '/dashboard' ? scrollMainToTop : undefined}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={cn(
-                    "px-5 py-2 rounded-full text-sm font-bold transition-[background-color,color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
-                    // Entre 1024 y 1279px estos enlaces se ocultan y pasan a «Más».
-                    index >= DESKTOP_INLINE_NAV_ITEMS && "is-overflow",
-                    isActive
-                      ? "bg-brand-gradient text-white shadow-lg shadow-pink-500/20"
-                      : "text-muted-foreground hover:text-pink-600 dark:hover:text-pink-400 hover:bg-pink-100 dark:hover:bg-pink-500/20"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            {desktopOverflowNavItems.length > 0 && (() => {
-              // Entre 1024 y 1279px los enlaces de dentro se ocultan con
-              // `display: none`, así que su `aria-current` desaparece también
-              // del árbol accesible: la sección actual se dice en el nombre
-              // del botón, que es lo único que queda en la cabecera.
-              const activeOverflowItem = desktopOverflowNavItems.find((item) => isNavItemActive(item.href));
-              return (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="dashboard-desktop-nav-more"
-                    data-active={activeOverflowItem ? 'true' : undefined}
-                    aria-label={activeOverflowItem ? `Más secciones — sección actual: ${activeOverflowItem.label}` : 'Más secciones'}
-                  >
-                    Más <MoreHorizontal aria-hidden="true" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" sideOffset={10} className="w-56 rounded-2xl">
-                  {desktopOverflowNavItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <DropdownMenuItem key={item.href} asChild>
-                        <Link
-                          href={item.href}
-                          aria-current={isNavItemActive(item.href) ? 'page' : undefined}
-                        >
-                          <Icon className="mr-2 h-4 w-4" />
-                          <span>{item.label}</span>
-                        </Link>
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              );
-            })()}
-          </nav>
-
-          {/* Right: Search + Notifications + Theme + Avatar */}
-          {/* La cabecera entera es `hidden lg:grid`: aquí dentro no hay móvil,
-              así que las variantes `md:` que había no hacían nada. */}
-          <div className="dashboard-desktop-tools flex items-center gap-4">
-            <div className="flex items-center gap-2 text-muted-foreground">
-              {/* El buscador en línea (256px) sólo cabe desde `2xl`; por debajo
-                  se pliega en un icono que abre el mismo SearchModal que usa
-                  la barra inferior. */}
-              <div className="hidden 2xl:block">
-                <HeaderSearch />
-              </div>
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                aria-label="Buscar"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 2xl:hidden"
-              >
-                <Search className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <NotificationsDropdown notificationCount={notificationCount} onCountChange={setNotificationCount} />
-              <ThemeToggle />
-            </div>
-
-            <div className="flex items-center gap-3 pl-6 border-l border-border/50">
-              <div className="dashboard-desktop-user-label text-right">
-                <p className="text-sm font-semibold text-foreground leading-tight">{user?.name || 'Usuario'}</p>
-                <p className="text-xs font-medium text-muted-foreground capitalize">
-                  {getRoleLabel(user?.role)}
-                </p>
-              </div>
-              <DropdownMenu>
-                {/* `Avatar` pinta un <span> que no recibe foco: con él como
-                    disparador, Configuración, Perfil y Cerrar sesión eran
-                    inalcanzables con teclado. */}
-                <DropdownMenuTrigger asChild>
-                  <button
-                    ref={desktopUserMenuRef}
-                    type="button"
-                    aria-label="Menú de usuario"
-                    className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  >
-                    <Avatar className="h-10 w-10 border border-border/20 shadow-sm cursor-pointer">
-                      <AvatarImage src={user?.avatar_url} />
-                      <AvatarFallback className="bg-brand-gradient text-white font-black text-xs">
-                        {getInitials(user?.name || 'U')}
-                      </AvatarFallback>
-                    </Avatar>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-semibold leading-none">{user?.name}</p>
-                      <p className="text-xs font-medium text-muted-foreground capitalize">
-                        {getRoleLabel(user?.role)}
-                      </p>
-                    </div>
-                  </DropdownMenuLabel>
-                  {/* Alerta de saldo bajo para gestores */}
-                  {user?.role === 'gestor' && lowBalance && (
-                    <DropdownMenuItem 
-                      className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 cursor-pointer"
-                      onClick={() => setSupportOpen(true)}
-                    >
-                      <AlertTriangle className="mr-2 h-4 w-4 text-amber-500" />
-                      <span className="text-amber-600 dark:text-amber-400 font-bold text-xs">
-                        ⚠️ Saldo bajo - Contacte administrador
-                      </span>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
-                    <Settings className="mr-2 h-4 w-4" />
-                    <span>Configuración</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => router.push('/profile')}>
-                    <UserCog className="mr-2 h-4 w-4" />
-                    <span>Mi Perfil</span>
-                  </DropdownMenuItem>
-                  {isAdminRole(user?.role) && (
-                    <DropdownMenuItem onClick={() => setUsersPanelOpen(true)}>
-                      <Users className="mr-2 h-4 w-4" />
-                      <span>Usuarios conectados</span>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => router.push('/landing/privacidad')}>
-                    <ShieldCheck className="mr-2 h-4 w-4" />
-                    <span>Privacidad</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => router.push('/landing/terminos')}>
-                    <FileText className="mr-2 h-4 w-4" />
-                    <span>Términos y condiciones</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleSignOut} className="text-rose-500 focus:text-rose-500 focus:bg-rose-500/10">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Cerrar sesión</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-            </div>
-          </header>
-
-        <header className="dashboard-mobile-header lg:hidden">
-          <Link
-            href="/dashboard"
-            className="dashboard-mobile-brand"
-            aria-label="FondosEG dashboard"
-            onClick={scrollMainToTop}
-          >
-            <DashboardLogo size="sm" labelClassName="text-lg" />
-          </Link>
-          <div className="dashboard-mobile-header-actions">
-            {/* El mismo interruptor que la cabecera de escritorio, en vez de
-                un botón propio con sol y luna. */}
-            <ThemeToggle />
-            <NotificationsDropdown
-              notificationCount={notificationCount}
-              onCountChange={setNotificationCount}
-              triggerClassName="dashboard-mobile-header-action"
-              badgeClassName="dashboard-mobile-header-badge"
-            />
-            {userMenuDropdown("h-10 w-10")}
-          </div>
-        </header>
+    <div suppressHydrationWarning className="dashboard-public-page dashboard-notch-frame main-container font-sans">
+      {/* Marco de la cabecera de muescas: el fondo del marco es el color de las
+          muescas, y la tarjeta interior (bordes redondeados desde `md`) es la
+          que se desplaza. Las muescas cuelgan del borde superior de la tarjeta. */}
+      <div className="dashboard-shell relative flex flex-col">
+        <NotchHeader
+          items={notchItems}
+          activeId={activeNavHref}
+          fallbackLabel="Menú"
+          logo={desktopLogo}
+          mobileLogo={mobileLogo}
+          rightContent={desktopActions}
+          mobileRightContent={mobileActions}
+          onActiveChange={handleNavSelect}
+        />
 
         {/* Content Area */}
         {/*
-          Móvil: `<main>` es el contenedor desplazable, porque la carcasa mide
-          exactamente el alto de la pantalla y la barra inferior es fija.
-
-          Escritorio: el que se desplaza es el DOCUMENTO, así que la barra
-          vuelve al borde de la ventana en lugar de aparecer dentro de la
-          tarjeta. Para eso `main` deja de ser contenedor de scroll
-          (`lg:overflow-visible`); si se quedara en `overflow-y-auto` con
-          `overscroll-contain`, se tragaría la rueda del ratón sin nada que
-          desplazar, que era el fallo original.
-
-          Se retira `scrollbar-hide`: no está definida en ninguna parte —ni
-          como utilidad ni por plugin—, así que nunca ocultó nada. Era la
-          razón de que la barra interna se viera al hacer scroll aquí.
+          `<main>` es el único contenedor desplazable en todos los tamaños: la
+          carcasa mide exactamente el alto de la ventana y las muescas quedan
+          fijas arriba. El relleno superior deja sitio a las muescas (lo fija
+          `.dashboard-notch-frame .dashboard-main` en dashboard-mobile.css).
 
           `@container` implica contención de layout: `<main>` pasa a ser el
           bloque contenedor de cualquier `position: fixed` que cuelgue de él y
-          crea un contexto de apilamiento. Los modales y cajones se portalean a
-          <body>, y la barra inferior es hermana de `<main>`. Un elemento fijo escrito dentro de una
-          página del dashboard quedaría anclado aquí y por debajo de la
-          cabecera. Si hace falta uno, que se portalee.
+          crea un contexto de apilamiento. Los modales, cajones y paneles se
+          portalean a <body>; un elemento fijo escrito dentro de una página
+          del dashboard quedaría anclado aquí y por debajo de la cabecera. Si
+          hace falta uno, que se portalee.
 
           `@container`: las páginas de módulo usan variantes de contenedor
           (`@xl:`, `@4xl:`…) y las tablas se apilan según el ancho del
           contenedor (tables.css), que responde al ancho real de la página.
-
-          Relleno inferior: la barra fija mide 72px + la zona segura; con
-          `pb-28` fijo el último elemento quedaba pegado a ella en los iPhone
-          con indicador de inicio. `scroll-pb` evita que el foco por teclado
-          acabe debajo de la barra. En escritorio el relleno lo fija
-          `.dashboard-main` en dashboard-overview.css.
         */}
-        <main className="dashboard-main @container flex-1 min-h-0 overflow-y-auto overscroll-y-contain lg:overflow-visible lg:overscroll-auto bg-transparent px-4 pt-4 pb-[calc(96px+env(safe-area-inset-bottom))] scroll-pb-[calc(88px+env(safe-area-inset-bottom))] md:px-6 md:pt-6 lg:p-10 lg:scroll-pb-0">
-          {children}
-        </main>
-
-        <nav className="dashboard-mobile-bottom-bar lg:hidden" aria-label="Navegación principal del dashboard">
-          <div className="dashboard-mobile-bottom-scroll">
-            {primaryNavItems.map((item) => {
-              const isActive = pathname === item.href;
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={item.href === '/dashboard' ? scrollMainToTop : undefined}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={cn("dashboard-mobile-action", isActive && "is-active")}
-                >
-                  <Icon className="h-5 w-5" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-            {overflowNavItems.length > 0 ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className={cn(
-                      "dashboard-mobile-action",
-                      overflowNavItems.some((item) => {
-                        return item.href === pathname;
-                      }) && "is-active"
-                    )}
-                  >
-                    <MoreHorizontal className="h-5 w-5" />
-                    <span>Más</span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent side="top" align="end" sideOffset={12} className="w-56 rounded-2xl">
-                  {overflowNavItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <DropdownMenuItem
-                        key={item.href}
-                        onClick={() => router.push(item.href)}
-                      >
-                        <Icon className="mr-2 h-4 w-4" />
-                        <span>{item.label}</span>
-                      </DropdownMenuItem>
-                    );
-                  })}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setSearchOpen(true)}>
-                    <Search className="mr-2 h-4 w-4" />
-                    <span>Buscar</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <button type="button" className="dashboard-mobile-action" onClick={() => setSearchOpen(true)}>
-                <Search className="h-5 w-5" />
-                <span>Buscar</span>
-              </button>
-            )}
+        <main className="dashboard-main @container flex-1 min-h-0 overflow-y-auto overscroll-y-contain bg-transparent">
+          <div className="mx-auto w-full max-w-360">
+            {children}
           </div>
-        </nav>
+        </main>
 
         {/* Modals */}
         {moduleNotice && (

@@ -1,0 +1,60 @@
+/* =========================================================================
+   CABECERA DE MUESCAS (components/ui/adaptive-notch-navigation-bar.tsx)
+   -------------------------------------------------------------------------
+   La carcasa del dashboard pasa a ser un marco fijo del color de las muescas
+   (zinc-950 en claro, zinc-200 en oscuro) con una tarjeta interior que ocupa
+   la ventana. Las muescas cuelgan del borde superior de la tarjeta y `<main>`
+   es el único contenedor desplazable.
+
+   Se importa al final de globals.css: reescribe el fondo, el relleno y el
+   radio que fijan dashboard-system.css y dashboard-overview.css para la
+   carcasa anterior (tarjeta centrada de 1440px con cabecera en línea).
+   ========================================================================= */
+
+html .dashboard-public-page.dashboard-notch-frame.main-container {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  padding: 0;
+  background-color: var(--product-nav-surface) !important;
+  background-image: none !important;
+}
+
+
+.dashboard-notch-frame .dashboard-shell {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Hueco para las muescas: 48px de isla (< 1280px) o 52px de menú (≥ 1280px)
+   más el aire de siempre. */
+.dashboard-notch-frame .dashboard-main {
+  padding: calc(48px + 20px) max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  scroll-padding-top: 72px;
+}
+
+@media (min-width: 768px) {
+  html .dashboard-public-page.dashboard-notch-frame.main-container { padding: 8px; }
+  .dashboard-notch-frame .dashboard-shell { border-radius: 16px; }
+  .dashboard-notch-frame .dashboard-main { padding: 72px 24px 24px; }
+}
+
+@media (min-width: 1280px) {
+  .dashboard-notch-frame .dashboard-main { padding: 84px 30px 30px; scroll-padding-top: 88px; }
+}
+
+/* El interruptor de tema reserva 44px de alto para el toque; en la muesca
+   (48px con 8px de aire arriba) se ajusta a su caja. */
+.dashboard-notch-actions button.theme-switch {
+  min-width: 44px;
+  min-height: 36px;
+}
