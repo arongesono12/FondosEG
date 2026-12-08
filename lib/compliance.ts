@@ -1,7 +1,7 @@
 export const PAYMENT_REGULATION = {
   code: '04/18/CEMAC/UMAC/COBAC',
   adoptedAt: '2018-12-21',
-  disclosureVersion: 'cemac-payment-disclosure-2026-06',
+  disclosureVersion: 'cemac-payment-disclosure-2026-12',
   officialUrl:
     'https://www.beac.int/wp-content/uploads/2019/07/REGLEMENT-N-04-18-CEMAC-UMAC-COBAC-du-21-d%C3%A9cembre-2018.pdf',
 } as const;

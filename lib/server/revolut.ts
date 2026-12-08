@@ -45,6 +45,17 @@ interface RevolutTokenResponse {
   error_description?: string;
 }
 
+/**
+ * Un payout de Revolut saca dinero de la CEMAC. El Reglamento 02/18/CEMAC/UMAC/CM
+ * solo permite pagos al exterior a través de entidades de crédito autorizadas,
+ * así que fuera del sandbox el payout queda apagado hasta que el operador lo
+ * habilite expresamente, con un banco o socio autorizado detrás.
+ */
+export function isRevolutPayoutAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
+  if ((env.REVOLUT_ENV ?? 'sandbox') === 'sandbox') return true;
+  return env.REVOLUT_CROSS_BORDER_AUTHORIZED === 'true';
+}
+
 export class RevolutConfigError extends Error {
   constructor(message: string) {
     super(message);

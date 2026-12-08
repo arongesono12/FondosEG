@@ -439,8 +439,8 @@ Body:
 | --- | --- | --- | --- |
 | `sender_name` | string | si | 1..120 chars |
 | `sender_phone` | string | si | 1..32 chars |
-| `sender_document_type` | string | no | max 40 chars |
-| `sender_document_number` | string | no | max 80 chars |
+| `sender_document_type` | string | si | max 40 chars. Obligatorio por identificación del ordenante (CEMAC AML) |
+| `sender_document_number` | string | si | max 80 chars |
 | `receiver_name` | string | si | 1..120 chars |
 | `receiver_phone` | string | si | 1..32 chars |
 | `receiver_document_type` | string | no | max 40 chars |

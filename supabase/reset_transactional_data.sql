@@ -54,8 +54,28 @@
 --   webhook y todo el registro de uso de la API pública.
 --
 -- ============================================================================
+--
+-- SALVAGUARDA DE CONSERVACIÓN (10 AÑOS)
+--
+-- Las evidencias de cumplimiento y las alertas AML deben conservarse 10 años
+-- (Reglamento 02/24/CEMAC/UMAC/CM). Desde la migración 20261208 la base de
+-- datos se niega a borrarlas, y este script se detiene, salvo que la sesión
+-- declare que es un entorno de pruebas. NUNCA lo declares en producción:
+--
+--   SET fondoseg.allow_reset = 'entorno-de-pruebas';
+--
+-- (en el SQL Editor, como primera línea antes de pegar el script).
+--
+-- ============================================================================
 
 BEGIN;
+
+DO $$
+BEGIN
+  IF COALESCE(current_setting('fondoseg.allow_reset', true), '') <> 'entorno-de-pruebas' THEN
+    RAISE EXCEPTION 'Vaciado bloqueado: los registros financieros se conservan 10 años. Solo en pruebas: SET fondoseg.allow_reset = ''entorno-de-pruebas'';';
+  END IF;
+END $$;
 
 -- ---------------------------------------------------------------------------
 -- 1. Recuento previo
@@ -79,6 +99,7 @@ DECLARE
     'notifications',
     'notification_outbox',
     'compliance_events',
+    'compliance_alerts',
     'payment_provider_events',
     'rental_payments',
     'webhook_deliveries',
@@ -135,6 +156,7 @@ DECLARE
     'financial_events',
     'activity_logs',
     'compliance_events',
+    'compliance_alerts',
     -- Avisos
     'notification_outbox',
     'notifications',

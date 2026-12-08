@@ -615,7 +615,7 @@ export async function GET() {
         },
         CreateAgentTransferRequest: {
           type: 'object',
-          required: ['sender_name', 'sender_phone', 'receiver_name', 'receiver_phone', 'destination_city', 'amount'],
+          required: ['sender_name', 'sender_phone', 'sender_document_type', 'sender_document_number', 'receiver_name', 'receiver_phone', 'destination_city', 'amount'],
           properties: {
             sender_name: { type: 'string' },
             sender_phone: { type: 'string' },

@@ -7,6 +7,7 @@ import { DashboardLogo } from '@/components/layout/dashboard-logo';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ConnectedApps } from '@/components/profile/connected-apps';
+import { IdentityVerification } from '@/components/profile/identity-verification';
 import { ProfileRecordPanel } from '@/components/profile/profile-record-panel';
 import { getRoleLabel } from '@/lib/roles';
 import { useAppStore } from '@/lib/store';
@@ -341,6 +342,7 @@ export default function ProfilePage() {
         onCopyId={handleCopyId}
       />
 
+      {user.role === 'cliente' && <IdentityVerification />}
       {user.role === 'cliente' && <ConnectedApps />}
         </>
       )}

@@ -443,6 +443,9 @@
 .lp-wordmark-chip--b { bottom: 8%; left: 14%; transform: rotate(-3deg); }
 .lp-wordmark-chip--c { right: 8%; bottom: 10%; transform: rotate(3deg); }
 .lp-copyright { margin-top: clamp(28px, 4vw, 48px); color: var(--lp-ink-muted); font-size: 13px; text-align: center; }
+.lp-footer-regulatory { max-width: 760px; margin: clamp(28px, 4vw, 48px) auto 0; color: var(--lp-ink-muted); font-size: 12px; line-height: 1.6; text-align: center; }
+.lp-footer-regulatory a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.lp-footer-regulatory + .lp-copyright { margin-top: 12px; }
 
 /* --- Responsive ---------------------------------------------------------- */
 @media (max-width: 1024px) {

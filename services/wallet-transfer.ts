@@ -5,6 +5,7 @@ import { emitWebhookEvent } from '@/lib/server/webhook-outbox';
 import { PAYMENT_REGULATION } from '@/lib/compliance';
 import { getAvailableClientBalance } from '@/lib/financial';
 import { assertComplianceInfrastructure } from '@/lib/server/compliance-events';
+import { recordComplianceAlerts, runWalletTransferPreflight, sanctionsAlert, type WalletPreflight } from '@/lib/server/kyc';
 import { isDefinitiveDatabaseRejection } from '@/lib/server/db-errors';
 import { getPhoneLookupCandidates, normalizePhoneDigits } from '@/lib/utils';
 import {
@@ -231,6 +232,9 @@ export type SettleWalletTransferErrorCode =
   | 'receiver_inactive'
   | 'currency_mismatch'
   | 'insufficient_funds'
+  | 'kyc_required'
+  | 'limit_exceeded'
+  | 'compliance_blocked'
   | 'rejected';
 
 export type SettleWalletTransferResult =
@@ -313,6 +317,46 @@ export async function settleClientWalletTransfer(
       success: false,
       code: 'receiver_inactive',
       error: 'La cuenta del destinatario no está activa, así que no podría cobrar el envío',
+    };
+  }
+
+  // Verificación de identidad, límites por nivel, sanciones y señales AML
+  // (Reglamento 02/24/CEMAC/UMAC/CM). Va antes del saldo: a un emisor sin
+  // verificar no se le dice cuánto tiene, se le dice que se verifique.
+  let preflight: WalletPreflight;
+  try {
+    preflight = await runWalletTransferPreflight(adminClient, {
+      sender: { id: sender.id, name: sender.name, kyc_level: sender.kyc_level },
+      receiverName: receiver.name || input.receiverName,
+      amount,
+    });
+  } catch (preflightError) {
+    console.error('No se pudieron completar los controles de cumplimiento:', preflightError);
+    return { success: false, code: 'rejected', error: 'No se pudieron completar los controles de cumplimiento. Inténtalo de nuevo.' };
+  }
+
+  if (!preflight.limitCheck.ok) {
+    return {
+      success: false,
+      code: preflight.limitCheck.reason === 'kyc_required' ? 'kyc_required' : 'limit_exceeded',
+      error: preflight.limitCheck.message,
+    };
+  }
+
+  if (preflight.sanctionsHits.length > 0) {
+    await recordComplianceAlerts(adminClient, [
+      sanctionsAlert(
+        preflight.sanctionsHits,
+        { userId: sender.id, name: sender.name, phone: sender.phone },
+        { receiver_id: receiver.id, receiver_name: input.receiverName, amount, channel: options.originChannel }
+      ),
+    ]);
+    // Mensaje neutro a propósito: la ley prohíbe revelar que la operación se
+    // ha detenido por una revisión de sanciones o de blanqueo.
+    return {
+      success: false,
+      code: 'compliance_blocked',
+      error: 'No podemos procesar esta operación en este momento. Contacta con soporte.',
     };
   }
 
@@ -405,6 +449,21 @@ export async function settleClientWalletTransfer(
       outcomeUnknown: !isDefinitiveDatabaseRejection(settleError),
     };
   }
+
+  await recordComplianceAlerts(
+    adminClient,
+    preflight.amlSignals.map((signal) => ({
+      userId: senderId,
+      subjectName: sender.name,
+      subjectPhone: sender.phone,
+      rule: signal.rule,
+      severity: signal.severity,
+      description: signal.description,
+      entityType: 'wallet_transfer',
+      entityId: transfer.id,
+      details: { ...signal.details, kyc_level: preflight.kycLevel, channel: options.originChannel },
+    }))
+  );
 
   // El dinero ya está en su billetera, así que el aviso lo dice y no pide
   // ningún código.

@@ -5,9 +5,11 @@ import { generateTransferCode } from '@/lib/utils';
 import { createAgentTransferOperation } from '@/modules/transfers/application';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { findRegisteredClientByPhone } from '@/lib/server/client-recipient';
+import { recordAgentTransferSignals, screenAgentTransfer } from '@/lib/server/kyc';
 import {
   persistIdempotencyResponse,
   readIdempotencyState,
+  releaseIdempotencyKey,
   releaseIdempotencyKeyAfterRejection,
 } from '@/modules/public-api/application/idempotency';
 import { createSandboxAgentTransfer } from '@/lib/server/public-api-sandbox';
@@ -26,8 +28,9 @@ import {
 const transferSchema = z.object({
   sender_name: z.string().trim().min(1, 'sender_name es requerido').max(120),
   sender_phone: z.string().trim().min(1, 'sender_phone es requerido').max(32),
-  sender_document_type: z.string().trim().max(40).optional(),
-  sender_document_number: z.string().trim().max(80).optional(),
+  // Identificación del ordenante obligatoria (Reglamento 02/24/CEMAC/UMAC/CM).
+  sender_document_type: z.string().trim().min(1, 'sender_document_type es requerido').max(40),
+  sender_document_number: z.string().trim().min(1, 'sender_document_number es requerido').max(80),
   receiver_name: z.string().trim().min(1, 'receiver_name es requerido').max(120),
   receiver_phone: z.string().trim().min(1, 'receiver_phone es requerido').max(32),
   receiver_document_type: z.string().trim().max(40).optional(),
@@ -175,11 +178,30 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const adminClient = createAdminClient();
+    const screening = await screenAgentTransfer(adminClient, {
+      agentId: user_id,
+      senderName: sender_name,
+      senderPhone: sender_phone,
+      senderDocumentType: sender_document_type,
+      senderDocumentNumber: sender_document_number,
+      receiverName: receiver_name,
+      amount: Number(amount),
+      channel: 'external_api',
+    });
+    if (!screening.ok) {
+      // Nada se creó: la misma clave sirve tras corregir la solicitud.
+      await releaseIdempotencyKey(auth.apiKey!.id, idempotencyState);
+      const errorCode = screening.status === 400 ? 'validation_error' : 'business_rule_failed';
+      await logPublicApiRequest({ context, apiKeyId, status: screening.status, errorCode });
+      return publicApiError(context, errorCode, screening.error, screening.status, { reason: screening.code }, {
+        environment: auth.apiKey!.environment,
+        rateLimit: auth.rateLimit,
+      });
+    }
+
     const transferCode = generateTransferCode();
-    const registeredReceiver = await findRegisteredClientByPhone(
-      createAdminClient(),
-      receiver_phone
-    );
+    const registeredReceiver = await findRegisteredClientByPhone(adminClient, receiver_phone);
 
     let operationResult: Awaited<ReturnType<typeof createAgentTransferOperation>>;
     try {
@@ -207,6 +229,15 @@ export async function POST(request: NextRequest) {
       throw operationError;
     }
     const { transfer } = operationResult;
+
+    await recordAgentTransferSignals(adminClient, {
+      agentId: user_id,
+      transferId: (transfer as { id: string }).id,
+      senderName: sender_name,
+      senderPhone: sender_phone,
+      amount: Number(amount),
+      channel: 'external_api',
+    });
 
     // El estado lo decide la operación, no esta ruta: un envío a un beneficiario
     // con cuenta nace `completed` porque se liquida contra su billetera, y

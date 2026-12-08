@@ -17,7 +17,7 @@ export const legalDocuments = {
     label: 'Condiciones de uso',
     title: 'Términos y condiciones de FondosEG',
     summary: 'Regulan el acceso a la plataforma, las transferencias, billeteras, integraciones API y demás servicios operativos de FondosEG.',
-    effectiveDate: '2 de julio de 2026',
+    effectiveDate: '8 de diciembre de 2026',
     sections: [
       {
         title: '1. Objeto y aceptación',
@@ -30,7 +30,8 @@ export const legalDocuments = {
         title: '2. Naturaleza del servicio',
         paragraphs: [
           'FondosEG proporciona infraestructura tecnológica y operativa para registrar, gestionar, consultar y dar seguimiento a movimientos de dinero en francos CFA (XAF), incluidas transferencias de gestores, movimientos entre billeteras, pagos vinculados a alquileres e integraciones con proveedores externos.',
-          'La disponibilidad de una función no implica que FondosEG sea por sí mismo una entidad de crédito, entidad de microfinanzas o establecimiento de pago autorizado. Cuando una operación regulada requiera un proveedor habilitado, podrá ser ejecutada por el proveedor financiero o de pagos indicado durante el proceso.',
+          'FondosEG no es una entidad de crédito, una entidad de microfinanzas ni un establecimiento de pago autorizado, y no recibe fondos del público por cuenta propia. Los servicios de pago con dinero real solo se prestan cuando un proveedor autorizado en la CEMAC figura identificado en la pantalla de la operación o en el contrato aplicable, con su denominación, número de autorización y autoridad que la concedió. En ese caso, FondosEG actúa como proveedor tecnológico o distribuidor de dicho proveedor, que es el responsable de los fondos.',
+          'Mientras no se identifique un proveedor autorizado, las funciones de saldo, billetera y transferencia operan en modo de demostración o de registro interno y no representan dinero electrónico, depósitos ni derechos de cobro frente a FondosEG.',
         ],
       },
       {
@@ -57,6 +58,9 @@ export const legalDocuments = {
           'Una operación pagada, confirmada o liquidada puede ser irreversible. La corrección o cancelación depende de su estado, de la disponibilidad de fondos y de las reglas del proveedor interviniente.',
           'Los códigos, QR y referencias de cobro son confidenciales. Quien los comparte asume el riesgo de que un tercero intente cobrar o confirmar la operación.',
           'Los plazos mostrados son estimaciones y pueden variar por validaciones, disponibilidad del proveedor, incidencias técnicas, festivos o controles regulatorios.',
+          'Momento de irrevocabilidad: una orden entre billeteras es irrevocable desde que la plataforma la muestra como liquidada; una orden pendiente puede revocarse mientras conserve ese estado. Para pagos ejecutados por un proveedor autorizado se aplica el momento de irrevocabilidad que este indique.',
+          'Plazo de ejecución: salvo que se indique otro plazo antes de confirmar, la orden se ejecuta como máximo al final del día hábil siguiente a su recepción.',
+          'Operaciones no autorizadas o mal ejecutadas: debes comunicarlas sin demora y, a más tardar, en los 13 meses siguientes a la fecha de débito. Tras la comprobación, se restituirá el importe y, cuando proceda, el saldo se restablecerá al estado anterior a la operación.',
         ],
       },
       {
@@ -94,14 +98,15 @@ export const legalDocuments = {
       {
         title: '10. Disponibilidad, cambios y suspensión',
         paragraphs: [
-          'Podemos realizar mantenimiento, corregir errores, modificar funciones o suspender temporalmente accesos por seguridad, cumplimiento, impago, abuso o riesgo operativo. Procuraremos comunicar cambios materiales cuando sea razonablemente posible.',
+          'Podemos realizar mantenimiento, corregir errores, modificar funciones o suspender temporalmente accesos por seguridad, cumplimiento, impago, abuso o riesgo operativo.',
+          'Las modificaciones de estas condiciones o de las tarifas se comunican con al menos un mes de antelación por la plataforma o los datos de contacto de la cuenta. Durante ese plazo puedes rechazar el cambio y cerrar tu cuenta sin coste. Los cambios exigidos por ley o favorables al usuario pueden aplicarse de inmediato.',
           'El servicio se presta con la diligencia razonable y no se garantiza disponibilidad ininterrumpida. Esta cláusula no limita derechos imperativos de consumidores ni responsabilidades que legalmente no puedan excluirse.',
         ],
       },
       {
         title: '11. Responsabilidad',
         paragraphs: [
-          'Cada usuario responde por instrucciones autorizadas desde su cuenta, datos incorrectos, divulgación de códigos o credenciales y uso contrario a estas condiciones. FondosEG responderá conforme a la normativa aplicable por daños directamente imputables a un incumplimiento probado.',
+          'Cada usuario responde por instrucciones autorizadas desde su cuenta, datos incorrectos y uso contrario a estas condiciones. Por operaciones no autorizadas, el usuario solo soporta las pérdidas derivadas de fraude propio o de negligencia grave en la custodia de credenciales y códigos, y nunca las posteriores a la notificación de pérdida, robo o uso indebido. FondosEG responderá conforme a la normativa aplicable por daños directamente imputables a un incumplimiento probado.',
           'No seremos responsables por hechos fuera de control razonable, actuaciones del beneficiario, indisponibilidad de telecomunicaciones o proveedores, ni por pérdidas indirectas cuando su exclusión sea legalmente válida.',
         ],
       },
@@ -113,12 +118,30 @@ export const legalDocuments = {
         title: '13. Reclamaciones y controversias',
         paragraphs: [
           'Puedes presentar una reclamación indicando identidad, teléfono o correo de la cuenta, referencia de operación, descripción y evidencias. La plataforma puede generar una referencia y un plazo objetivo de respuesta; el objetivo operativo actual es de 15 días, sin perjuicio de los plazos legales aplicables.',
-          'Intentaremos resolver la controversia de forma amistosa. Cuando proceda, podrás acudir al mecanismo de mediación, autoridad de consumo, BEAC, COBAC, autoridad nacional o tribunal competente conforme al marco aplicable.',
+          'Acusamos recibo de la reclamación de forma inmediata y la respuesta indica los motivos de la decisión. La reclamación es gratuita y se tramita conforme a los Reglamentos COBAC R-2020/04 a R-2020/06 sobre tratamiento de reclamaciones y mediación bancaria.',
+          'Si la respuesta no te satisface o no llega en plazo, puedes acudir gratuitamente al mediador bancario competente, a la COBAC o a la autoridad nacional de consumo, sin perjuicio de la vía judicial. Los datos de contacto del mediador se publicarán en esta sección en cuanto el proveedor autorizado los comunique.',
         ],
       },
       {
-        title: '14. Legislación y contacto',
+        title: '14. Cierre de cuenta y devolución de saldo',
+        bullets: [
+          'Puedes cerrar tu cuenta en cualquier momento, sin coste, desde soporte. El cierre es efectivo en un plazo máximo de 30 días.',
+          'El saldo disponible se devuelve al titular por el medio que este indique, una vez verificada su identidad y descontadas solo las operaciones ya autorizadas.',
+          'Podemos cerrar una cuenta con un preaviso de dos meses, o sin preaviso cuando lo exijan la ley, el fraude o una orden de autoridad.',
+          'Los fondos de los usuarios los custodia el proveedor autorizado en cuentas separadas de su patrimonio propio. Si este cesa en su actividad o pierde su autorización, los saldos se devuelven a sus titulares conforme al Reglamento 04/18/CEMAC/UMAC/COBAC.',
+        ],
+      },
+      {
+        title: '15. Cuentas inactivas y conservación',
         paragraphs: [
+          'Una cuenta sin operaciones durante 12 meses se considera inactiva. Te avisaremos antes de restringirla y el saldo seguirá siendo reclamable por su titular conforme a la normativa aplicable sobre saldos inactivos.',
+          'Los datos de identificación y los registros de operaciones se conservan durante 10 años desde el cierre de la cuenta o la ejecución de la operación, como exige la normativa CEMAC de prevención del blanqueo, aunque la cuenta se elimine.',
+        ],
+      },
+      {
+        title: '16. Legislación y contacto',
+        paragraphs: [
+          'El contrato se celebra en español y por tiempo indefinido. Puedes solicitar en cualquier momento una copia de estas condiciones y de la información precontractual en soporte duradero.',
           'Estas condiciones se interpretan de acuerdo con las normas imperativas de Guinea Ecuatorial y el marco CEMAC aplicable, incluidos los reglamentos sobre servicios y sistemas de pago, protección del consumidor financiero, prevención del blanqueo y normativa cambiaria.',
           'Consultas y reclamaciones: soporte@fondoseg.com. La identificación societaria, domicilio contractual y datos de licencia del proveedor responsable deben constar en el contrato comercial o documentación de alta aplicable a cada cliente.',
         ],
@@ -129,7 +152,7 @@ export const legalDocuments = {
     label: 'Protección de datos',
     title: 'Política de privacidad de FondosEG',
     summary: 'Explica qué datos trata FondosEG, por qué los utiliza, con quién puede compartirlos y cómo puedes ejercer tus derechos.',
-    effectiveDate: '2 de julio de 2026',
+    effectiveDate: '8 de diciembre de 2026',
     sections: [
       {
         title: '1. Responsable y alcance',
@@ -141,7 +164,7 @@ export const legalDocuments = {
       {
         title: '2. Datos que recopilamos',
         bullets: [
-          'Cuenta e identidad: nombre, correo, teléfono, rol, identificadores internos y datos de autenticación gestionados por Supabase.',
+          'Cuenta e identidad: nombre, correo, teléfono, rol, identificadores internos y datos de autenticación gestionados por Clerk (inicio de sesión, verificación de correo y teléfono, sesiones y dispositivos).',
           'Verificación: tipo y número de documento del ordenante o beneficiario, país, ciudad y evidencias solicitadas para cumplimiento.',
           'Operaciones: importes, moneda XAF, comisiones, saldos, reservas, estados, referencias, notas, fechas y participantes de transferencias.',
           'Billeteras y liquidaciones: saldos disponibles o reservados, recargas, ajustes, pagos, reembolsos y eventos contables.',
@@ -176,7 +199,9 @@ export const legalDocuments = {
       {
         title: '6. Destinatarios y proveedores',
         bullets: [
-          'Supabase, como infraestructura de autenticación y base de datos.',
+          'Clerk, como servicio de autenticación e identidad de usuarios.',
+          'Supabase, como base de datos y almacenamiento de la plataforma.',
+          'El proveedor de alojamiento web de la aplicación, que procesa las peticiones y registros técnicos.',
           'Twilio, cuando se envían SMS operativos o códigos al número facilitado.',
           'Resend y el proveedor de buzón configurado, para correos transaccionales y soporte.',
           'Revolut u otros proveedores de pagos configurados, cuando el usuario solicita una operación que los utiliza.',
@@ -187,18 +212,21 @@ export const legalDocuments = {
       },
       {
         title: '7. Transferencias internacionales',
-        paragraphs: ['Algunos proveedores tecnológicos pueden tratar datos fuera de Guinea Ecuatorial o de la CEMAC. Antes de habilitarlos en producción, el operador debe verificar ubicación, garantías contractuales, medidas de seguridad y cualquier autorización exigible. Cuando corresponda, se informará al usuario y se aplicarán mecanismos adecuados para la transferencia.'],
+        paragraphs: [
+          'Clerk, Supabase, Twilio, Resend y el proveedor de alojamiento pueden tratar datos en servidores situados en Estados Unidos o en la Unión Europea, fuera de Guinea Ecuatorial y de la CEMAC. Estas transferencias se basan en la necesidad de prestar el servicio solicitado y en compromisos contractuales de confidencialidad y seguridad con cada proveedor.',
+          'El operador revisa la ubicación y las garantías de cada proveedor antes de habilitarlo en producción y solicitará cualquier autorización exigible por la Ley 1/2016 de protección de datos personales de Guinea Ecuatorial cuando la autoridad competente esté operativa.',
+        ],
       },
       {
         title: '8. Conservación',
         paragraphs: [
-          'Conservamos datos de cuenta mientras permanezca activa y durante el plazo necesario para responsabilidades posteriores. Los registros financieros, de cumplimiento, reclamaciones y auditoría se conservan durante los periodos exigidos por la normativa aplicable. Los códigos y verificaciones temporales se mantienen hasta su uso, expiración y un periodo técnico limitado.',
+          'Conservamos datos de cuenta mientras permanezca activa. Los datos de identificación del cliente y los registros de operaciones, cumplimiento y reclamaciones se conservan durante 10 años desde el cierre de la cuenta o la ejecución de la operación, como exige la normativa CEMAC de prevención del blanqueo, incluso si solicitas la eliminación de la cuenta. Durante ese plazo quedan bloqueados y solo se usan para obligaciones legales. Los códigos y verificaciones temporales se mantienen hasta su uso, expiración y un periodo técnico limitado.',
           'Los logs de API, seguridad, notificaciones y webhooks se conservan durante un periodo proporcional a la finalidad operativa y de investigación. Cuando ya no sean necesarios, se eliminan, anonimizan o bloquean, salvo obligación legal de conservación.',
         ],
       },
       {
         title: '9. Seguridad',
-        paragraphs: ['La aplicación aplica autenticación, permisos por rol, políticas de seguridad a nivel de fila en la base de datos, secretos y hashes para credenciales, firmas de webhook, idempotencia, registro de actividad y controles de acceso. Ningún sistema es infalible; por ello también se mantienen procedimientos de detección, respuesta y recuperación ante incidentes.'],
+        paragraphs: ['Toda persona que trabaja para FondosEG o sus proveedores está sujeta a secreto profesional sobre los datos y operaciones de los usuarios. Ese secreto solo cede ante las autoridades judiciales, supervisoras o de prevención del blanqueo en los casos que prevé la ley.', 'La aplicación aplica autenticación, permisos por rol, políticas de seguridad a nivel de fila en la base de datos, secretos y hashes para credenciales, firmas de webhook, idempotencia, registro de actividad y controles de acceso. Ningún sistema es infalible; por ello también se mantienen procedimientos de detección, respuesta y recuperación ante incidentes.'],
       },
       {
         title: '10. Derechos',
@@ -225,16 +253,18 @@ export const legalDocuments = {
     label: 'Cookies y almacenamiento local',
     title: 'Política de cookies de FondosEG',
     summary: 'Describe las cookies técnicas y el almacenamiento local que utiliza actualmente la aplicación, así como los controles disponibles.',
-    effectiveDate: '2 de julio de 2026',
+    effectiveDate: '8 de diciembre de 2026',
     sections: [
       {
         title: '1. Qué tecnologías utilizamos',
-        paragraphs: ['FondosEG utiliza cookies técnicas gestionadas por Supabase para mantener autenticación y renovar sesiones, además de localStorage del navegador para recordar el tema y la elección de consentimiento. Cookie es un término común, pero localStorage funciona de forma diferente y no se envía automáticamente con cada petición.'],
+        paragraphs: ['FondosEG utiliza cookies técnicas gestionadas por Clerk, el servicio de autenticación, para mantener y renovar sesiones, además de localStorage del navegador para recordar el tema y la elección de consentimiento. Cookie es un término común, pero localStorage funciona de forma diferente y no se envía automáticamente con cada petición.'],
       },
       {
         title: '2. Inventario actual',
         bullets: [
-          'Sesión Supabase: cookies esenciales cuyos nombres pueden incluir el identificador del proyecto y fragmentos de sesión. Finalidad: iniciar, mantener y renovar la sesión autenticada. Duración: sesión o la configurada por el servicio de autenticación.',
+          '__session: cookie esencial de Clerk con el token de sesión de corta duración. Finalidad: autenticar cada petición. Duración: se renueva cada minuto mientras la sesión está activa.',
+          '__client_uat y __client: cookies esenciales de Clerk que indican cuándo se actualizó la sesión y vinculan el navegador con el servicio de autenticación. Finalidad: mantener y renovar la sesión. Duración: hasta cerrar sesión o un máximo aproximado de un año.',
+          '__clerk_db_jwt y cookies con sufijo del proyecto: cookies técnicas de Clerk en entornos de desarrollo o con varios dominios. Finalidad: sincronizar la sesión entre dominios. Duración: la configurada por Clerk.',
           'fondoseg-theme: almacenamiento local de preferencia. Guarda light, dark o system para conservar el tema visual. Permanece hasta que el usuario lo cambia o elimina.',
           'fondoseg_cookie_consent_v2:<id-de-usuario>: almacenamiento local de consentimiento. Guarda estado, preferencias y fecha para cada usuario autenticado. Permanece hasta borrado o sustitución por una nueva versión.',
           'Datos técnicos temporales del navegador: el framework puede usar memoria, caché o almacenamiento efímero necesario para navegación y seguridad, sin finalidad publicitaria.',
@@ -270,7 +300,7 @@ export const legalDocuments = {
     label: 'Cumplimiento y seguridad financiera',
     title: 'Marco de cumplimiento de FondosEG',
     summary: 'Resume los controles incorporados a la plataforma y las obligaciones de usuarios, gestores, administradores e integradores.',
-    effectiveDate: '2 de julio de 2026',
+    effectiveDate: '8 de diciembre de 2026',
     sections: [
       {
         title: '1. Marco de referencia',
@@ -315,7 +345,7 @@ export const legalDocuments = {
       {
         title: '6. Seguridad tecnológica',
         bullets: [
-          'Autenticación de usuarios mediante Supabase y cookies técnicas de sesión.',
+          'Autenticación de usuarios mediante Clerk y cookies técnicas de sesión; datos operativos en Supabase.',
           'Control por roles y políticas Row Level Security para limitar acceso a registros.',
           'Claves API con permisos, entornos, límites y secretos tratados mediante hash o cifrado según el flujo.',
           'Webhooks firmados, rotación de secretos y registro de intentos de entrega.',

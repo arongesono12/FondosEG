@@ -40,9 +40,9 @@ export const marketingPages = {
     sections: [
       { title: 'Un saldo para cada rol', description: 'Al crear la cuenta, FondosEG prepara el recurso financiero correspondiente al perfil seleccionado.', items: ['Billetera de cliente en client_balances', 'Saldo operativo del gestor en agent_balances', 'Moneda XAF configurada', 'Saldo inicial registrado en cero'] },
       { title: 'Consistencia financiera', description: 'Los cambios de saldo se realizan mediante funciones de base de datos que validan la operación y conservan sus resultados.', items: ['Comprobación de saldo disponible', 'Bloqueo de registros durante movimientos sensibles', 'Saldo disponible y reservado', 'Valores anteriores y posteriores en eventos financieros'] },
-      { title: 'Acceso y protección', description: 'El acceso combina Supabase Auth con comprobaciones de sesión, rol y propiedad.', items: ['Correo confirmado mediante OTP', 'Rutas privadas protegidas', 'Políticas Row Level Security', 'Claves y secretos fuera de la interfaz pública'] },
+      { title: 'Acceso y protección', description: 'El acceso combina la autenticación de Clerk con comprobaciones de sesión, rol y propiedad.', items: ['Correo confirmado mediante OTP', 'Rutas privadas protegidas', 'Políticas Row Level Security', 'Claves y secretos fuera de la interfaz pública'] },
     ],
-    note: 'La protección efectiva también depende de la configuración segura de Supabase, las variables de entorno y las prácticas del usuario.',
+    note: 'La protección efectiva también depende de la configuración segura de Clerk y Supabase, las variables de entorno y las prácticas del usuario.',
   },
   'trazabilidad-completa': {
     eyebrow: 'Trazabilidad',

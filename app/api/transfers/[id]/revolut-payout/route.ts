@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { isAdminRole } from '@/lib/roles';
 import {
   createRevolutPayoutLink,
+  isRevolutPayoutAllowed,
   RevolutApiError,
   RevolutConfigError,
 } from '@/lib/server/revolut';
@@ -19,6 +20,16 @@ function canManageRevolutPayout(profile: { id: string; role: string }, transfer:
 export async function POST(_request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const profile = await requireProfile();
+    if (!isRevolutPayoutAllowed()) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            'Los pagos al exterior mediante Revolut están desactivados hasta contar con una entidad autorizada para operaciones cambiarias en la CEMAC.',
+        },
+        { status: 503 }
+      );
+    }
     const { id } = await context.params;
     const adminClient = createAdminClient();
 

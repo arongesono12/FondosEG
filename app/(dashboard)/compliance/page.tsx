@@ -16,6 +16,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { ComplianceReviewQueue } from '@/components/compliance/compliance-review-queue';
+import { isAdminRole } from '@/lib/roles';
+import { useAppStore } from '@/lib/store';
 
 const controls = [
   {
@@ -37,6 +40,7 @@ const controls = [
 ];
 
 export default function CompliancePage() {
+  const { user } = useAppStore();
   const [transactionReference, setTransactionReference] = useState('');
   const [category, setCategory] = useState('operacion_no_reconocida');
   const [message, setMessage] = useState('');
@@ -121,6 +125,8 @@ export default function CompliancePage() {
           </Card>
         ))}
       </div>
+
+      {isAdminRole(user?.role) && <ComplianceReviewQueue />}
 
       <Card>
         <CardHeader>

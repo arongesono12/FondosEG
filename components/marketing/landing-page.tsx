@@ -554,6 +554,7 @@ function Footer() {
         <i className="lp-chip lp-chip--brand lp-wordmark-chip lp-wordmark-chip--b">Transferencias</i>
         <i className="lp-chip lp-chip--rose lp-wordmark-chip lp-wordmark-chip--c">Acceso web</i>
       </div>
+      <p className="lp-footer-regulatory">FondosEG es un proveedor tecnológico. No es una entidad de crédito ni un establecimiento de pago autorizado y no recibe fondos del público. Los servicios de pago con dinero real los presta el proveedor autorizado que se identifica en cada operación. Consulta los <Link href="/landing/terminos">Términos y condiciones</Link>.</p>
       <p className="lp-copyright">© {new Date().getFullYear()} FondosEG. Todos los derechos reservados.</p>
     </div>
   </footer>;

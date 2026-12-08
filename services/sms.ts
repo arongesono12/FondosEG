@@ -86,7 +86,7 @@ export async function sendTransferSMS(data: SMSData): Promise<void> {
 }
 
 export async function sendBalanceAlert(phone: string, agentName: string, balance: number): Promise<void> {
-  const message = `FondosEG: Alerta - El saldo de ${agentName} es bajo: ${balance} EUR. Considere recargar.`;
+  const message = `FondosEG: Alerta - El saldo de ${agentName} es bajo: ${balance} XAF. Considere recargar.`;
   await sendSMS(phone, message);
 }
 

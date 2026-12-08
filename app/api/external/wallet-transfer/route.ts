@@ -42,6 +42,9 @@ const REJECTION_STATUS: Record<SettleWalletTransferErrorCode, number> = {
   receiver_inactive: 422,
   currency_mismatch: 422,
   insufficient_funds: 422,
+  kyc_required: 403,
+  limit_exceeded: 422,
+  compliance_blocked: 422,
   rejected: 422,
 };
 

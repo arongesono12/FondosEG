@@ -11,6 +11,7 @@ import { isAdminRole } from '@/lib/roles';
 import { PAYMENT_REGULATION } from '@/lib/compliance';
 import { assertComplianceInfrastructure } from '@/lib/server/compliance-events';
 import { findRegisteredClientByPhone } from '@/lib/server/client-recipient';
+import { recordAgentTransferSignals, screenAgentTransfer } from '@/lib/server/kyc';
 
 export async function GET(request: NextRequest) {
   try {
@@ -125,6 +126,20 @@ export async function POST(request: NextRequest) {
     await assertComplianceInfrastructure();
 
     const adminClient = createAdminClient();
+    const screening = await screenAgentTransfer(adminClient, {
+      agentId: profile.id,
+      senderName: body.sender_name,
+      senderPhone: body.sender_phone,
+      senderDocumentType: body.sender_document_type,
+      senderDocumentNumber: body.sender_document_number,
+      receiverName: body.receiver_name,
+      amount: Number(body.amount),
+      channel: 'dashboard',
+    });
+    if (!screening.ok) {
+      return NextResponse.json({ success: false, code: screening.code, error: screening.error }, { status: screening.status });
+    }
+
     const registeredReceiver = await findRegisteredClientByPhone(adminClient, body.receiver_phone);
     const transferCode = generateTransferCode();
     // El envío y la evidencia de consentimiento se escriben en una sola
@@ -156,6 +171,15 @@ export async function POST(request: NextRequest) {
     });
 
     const typedTransfer = (transfer as unknown) as Transfer;
+
+    await recordAgentTransferSignals(adminClient, {
+      agentId: profile.id,
+      transferId: typedTransfer.id,
+      senderName: body.sender_name,
+      senderPhone: body.sender_phone,
+      amount: Number(body.amount),
+      channel: 'dashboard',
+    });
 
     // SMS y webhooks sólo se REGISTRAN aquí (inserciones en notification_outbox
     // y webhook_deliveries). La entrega a Twilio y a los endpoints externos la

@@ -40,8 +40,8 @@ export interface BalanceData {
 export interface CreateAgentTransferInput {
   sender_name: string;
   sender_phone: string;
-  sender_document_type?: string;
-  sender_document_number?: string;
+  sender_document_type: string;
+  sender_document_number: string;
   receiver_name: string;
   receiver_phone: string;
   receiver_document_type?: string;
