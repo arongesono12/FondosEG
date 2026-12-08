@@ -44,7 +44,7 @@ interface ActivityBarChartProps {
 /** Barras diarias con un conmutador entre volumen y número de operaciones. */
 export function ActivityBarChart({ title, description, data, formatAmount, children }: ActivityBarChartProps) {
   const [activeSeries, setActiveSeries] = useState<ActivitySeries>('amount');
-  const gradientId = `activity-bars-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const patternId = `activity-bars-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   const formatSeries = (series: ActivitySeries, value: number) => (series === 'amount' ? formatAmount(value) : String(value));
   const totalOf = (series: ActivitySeries) => data.reduce((sum, point) => sum + point[series], 0);
@@ -82,12 +82,11 @@ export function ActivityBarChart({ title, description, data, formatAmount, child
           <ChartContainer config={activityConfig} className="aspect-auto min-h-62.5 w-full flex-1">
             <BarChart accessibilityLayer data={data} margin={{ left: 12, right: 12 }}>
               <defs>
-                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--chart-1)" />
-                  <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.28} />
-                </linearGradient>
+                <pattern id={patternId} width="10" height="10" patternUnits="userSpaceOnUse">
+                  <circle cx="2" cy="2" r="0.9" fill="var(--muted-foreground)" opacity={0.28} />
+                </pattern>
               </defs>
-              <CartesianGrid vertical={false} />
+              <CartesianGrid horizontal={false} vertical={false} fill={`url(#${patternId})`} />
               <XAxis
                 dataKey="date"
                 tickLine={false}
@@ -110,7 +109,7 @@ export function ActivityBarChart({ title, description, data, formatAmount, child
                   />
                 }
               />
-              <Bar dataKey={activeSeries} fill={`url(#${gradientId})`} radius={[3, 3, 0, 0]} maxBarSize={17} />
+              <Bar dataKey={activeSeries} fill={`var(--color-${activeSeries})`} radius={4} maxBarSize={22} />
             </BarChart>
           </ChartContainer>
         )}

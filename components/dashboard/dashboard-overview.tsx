@@ -4,7 +4,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Landmark, LifeBuoy, Plus, Receipt, Search, Wallet, X } from '@/components/ui/hugeicons';
 import { convertCurrency, formatCurrency } from '@/lib/utils';
-import { dailySeries } from '@/lib/dashboard-series';
+import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
+import { isTransferCompleted } from '@/lib/financial';
+import { dailySeries, lastDaysSeries } from '@/lib/dashboard-series';
 import type { DashboardStats, DailyTransferStats, Transfer } from '@/types';
 import type { RemoteStatus } from '@/lib/use-remote-block';
 import { MetricArea, MetricBars, MetricCard, MetricChartEmpty, MetricDesk, MetricRate, MetricTiles } from '@/components/dashboard/module-metric-card';
@@ -57,6 +59,12 @@ export function DashboardOverview({ stats, dailyStats, dailyStatus, onRetryDaily
   const clearFilters = () => { setStatus('all'); setCity('all'); setQuery(''); setFromDate(''); setToDate(''); setView('all'); };
   const trend = dailySeries(dailyStats, (day) => convertCurrency(day.total_amount, 'XAF', currency));
   const formatTrend = (value: number) => formatCurrency(value, currency);
+  const commissionTransfers = transfers.filter((transfer) =>
+    isTransferCompleted(transfer.status) && transfer.commission_amount != null);
+  const commissionPoints = commissionTransfers.length
+    ? lastDaysSeries(commissionTransfers, (transfer) => transfer.created_at,
+        (transfer) => convertCurrency(transfer.commission_amount ?? 0, transfer.currency, currency))
+    : stats ? [{ label: 'Hoy', value: convertCurrency(stats.todayCommission, 'XAF', currency) }] : [];
   const balance = stats?.availableBalance ?? stats?.totalBalance;
   const reserved = stats?.reservedBalance ?? stats?.pendingExposure;
   const tabs = buildRecordTabs(filtered, transferTabDefinitions);
@@ -89,7 +97,7 @@ export function DashboardOverview({ stats, dailyStats, dailyStatus, onRetryDaily
           value={money(stats?.weeklyVolume)}
           caption={<><span className="overview-tone-primary">{count(stats?.todayTransfers)} operaciones</span> registradas hoy</>}
         >
-          <MetricBars
+          <MetricBars dotted
             data={trend}
             seriesLabel="Volumen"
             format={formatTrend}
@@ -104,13 +112,13 @@ export function DashboardOverview({ stats, dailyStats, dailyStatus, onRetryDaily
           value={isClient ? <>{count(stats?.settlementRate)}<small> %</small></> : money(stats?.totalCommission)}
           caption={<><span className="overview-tone-success">{isClient ? `${count(stats?.completedTransfers)} completadas` : money(stats?.todayCommission)}</span>{isClient ? ' en total' : ' generadas hoy'}</>}
         >
-          <MetricArea
+          {isClient ? <MetricArea
             data={trend}
             seriesLabel="Volumen"
             format={formatTrend}
             legend="Evolución del volumen · 7 días"
             empty={<MetricRate value={stats?.settlementRate ?? 0} label={`${count(stats?.settlementRate)}% de operaciones liquidadas`} />}
-          />
+          /> : <MetricLineChart data={commissionPoints} label={commissionTransfers.length ? "Comisiones en envíos recientes" : "Comisiones de hoy"} format={formatTrend} />}
         </MetricCard>
 
         <MetricCard

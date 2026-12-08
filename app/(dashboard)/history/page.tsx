@@ -1,6 +1,7 @@
 'use client';
 
-import { MetricArea, MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
+import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
 import { lastDaysSeries } from '@/lib/dashboard-series';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppStore } from '@/lib/store';
@@ -131,6 +132,10 @@ export default function HistoryPage() {
   const latestLoaded = transfers[0] ? new Date(transfers[0].created_at) : new Date();
   const completedByDay = lastDaysSeries(completedTransfers, (transfer) => transfer.created_at, () => 1, latestLoaded);
   const volumeByDay = lastDaysSeries(completedTransfers, (transfer) => transfer.created_at, (transfer) => transfer.amount, latestLoaded);
+  const ticketByDay = volumeByDay
+    .map((day, index) => ({ ...day, count: completedByDay[index].value }))
+    .filter((day) => day.count > 0)
+    .map((day) => ({ label: day.label, value: day.value / day.count }));
   const showAdminActions = isAdminRole(user?.role);
 
   const canCorrectTransfer = (transfer: Transfer) =>
@@ -272,14 +277,14 @@ export default function HistoryPage() {
           <MetricDesk />
         </MetricCard>
         <MetricCard title="Completadas" value={metricValue(completedTransfers.length)} caption={scopeHint}>
-          <MetricBars data={completedByDay} seriesLabel="Completadas" />
+          <MetricBars dotted data={completedByDay} seriesLabel="Completadas" />
         </MetricCard>
         <MetricCard
           title="Ticket medio"
           value={metricsUnavailable ? '—' : formatCurrency(averageTicket)}
           caption={<><span className="overview-tone-success">{formatCurrency(totalVolume)}</span> confirmados</>}
         >
-          <MetricArea data={volumeByDay} seriesLabel="Volumen" format={formatCurrency} legend="Volumen confirmado · 7 días" />
+          <MetricLineChart data={metricsUnavailable ? [] : ticketByDay} label="Ticket por día" format={formatCurrency} />
         </MetricCard>
         <MetricCard
           layout="tiles"

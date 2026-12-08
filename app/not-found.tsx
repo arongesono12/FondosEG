@@ -3,7 +3,8 @@ import { PublicMarketingLayout } from '@/components/marketing/landing-page';
 
 export default function NotFound() {
   return (
-    <PublicMarketingLayout>
+    // Sin pie: una página de error no debe cargar el pie completo del sitio.
+    <PublicMarketingLayout showFooter={false}>
       <ErrorScreen
         badge="404"
         showBrand={false}

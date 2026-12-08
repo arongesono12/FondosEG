@@ -138,7 +138,6 @@
   content: "";
 }
 .lp-nav-actions { display: flex; flex: none; align-items: center; gap: 18px; }
-.lp-nav-actions .theme-switch { min-height: 40px; }
 .lp-nav-toggle,
 .lp-nav-only-mobile { display: none; }
 .lp-nav-toggle {

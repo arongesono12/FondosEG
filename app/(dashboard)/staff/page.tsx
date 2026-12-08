@@ -1,8 +1,9 @@
 'use client';
 
-import { MetricBars, MetricCard, MetricDesk, MetricRate, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
+import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
 import { ManagedUsersPanel, StaffActivityPanel, StaffTeamPanel } from '@/components/dashboard/panels/staff-record-panels';
-import { lastDaysSeries, shareOf } from '@/lib/dashboard-series';
+import { lastDaysSeries } from '@/lib/dashboard-series';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { isTransientNetworkMessage } from '@/lib/network-errors';
@@ -432,14 +433,20 @@ export default function StaffPage() {
           value={String(activity.length)}
           caption={<><span className="overview-tone-primary">Últimas registradas</span> por el equipo</>}
         >
-          <MetricBars data={lastDaysSeries(activity, (item) => item.created_at, () => 1)} seriesLabel="Acciones" />
+          <MetricBars dotted data={lastDaysSeries(activity, (item) => item.created_at, () => 1)} seriesLabel="Acciones" />
         </MetricCard>
         <MetricCard
           title="Usuarios activos"
           value={String(managedActive)}
           caption={<><span className="overview-tone-success">de {managedUsers.length}</span> gestionados</>}
         >
-          <MetricRate value={shareOf(managedActive, managedUsers.length)} label={`${shareOf(managedActive, managedUsers.length)}% con cuenta habilitada`} />
+          <MetricLineChart
+            label="Usuarios"
+            data={[
+              { label: 'Activos', value: managedActive },
+              { label: 'Inactivos', value: managedUsers.length - managedActive },
+            ]}
+          />
         </MetricCard>
         <MetricCard
           layout="tiles"

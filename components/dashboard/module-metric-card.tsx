@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Area, AreaChart, Bar, BarChart, XAxis } from 'recharts';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DashboardCard } from '@/components/dashboard/dashboard-card';
@@ -91,22 +91,33 @@ function metricChartConfig(seriesLabel: string): ChartConfig {
   return { value: { label: seriesLabel, color: 'var(--chart-1)' } };
 }
 
-export function MetricBars({ data, seriesLabel, format = DEFAULT_FORMAT, empty }: MetricChartProps) {
-  const gradientId = `metric-bars-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+export function MetricBars({
+  data, seriesLabel, format = DEFAULT_FORMAT, empty, dotted = false, className,
+}: MetricChartProps & { dotted?: boolean; className?: string }) {
+  const chartId = `metric-bars-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const gradientId = `${chartId}-gradient`;
+  const patternId = `${chartId}-dots`;
   if (!data.length) return <>{empty ?? <MetricChartEmpty message="Sin datos todavía" />}</>;
 
   return (
-    <ChartContainer config={metricChartConfig(seriesLabel)} className="overview-mini-chart aspect-auto">
+    <ChartContainer config={metricChartConfig(seriesLabel)} className={cn("overview-mini-chart aspect-auto", className)}>
       <BarChart accessibilityLayer data={data} margin={{ top: 10, right: 0, bottom: 0, left: 0 }}>
         <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--chart-1)" />
-            <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.28} />
-          </linearGradient>
+          {dotted ? (
+            <pattern id={patternId} width="10" height="10" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="0.9" fill="var(--muted-foreground)" opacity={0.28} />
+            </pattern>
+          ) : (
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--chart-1)" />
+              <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.28} />
+            </linearGradient>
+          )}
         </defs>
-        <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 9 }} interval="preserveStartEnd" />
+        {dotted && <CartesianGrid horizontal={false} vertical={false} fill={`url(#${patternId})`} />}
+        <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 9 }} interval="preserveStartEnd" tickMargin={dotted ? 7 : undefined} />
         <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(value) => format(Number(value))} />} />
-        <Bar dataKey="value" fill={`url(#${gradientId})`} radius={[3, 3, 0, 0]} maxBarSize={17} />
+        <Bar dataKey="value" fill={dotted ? 'var(--color-value)' : `url(#${gradientId})`} radius={dotted ? 4 : [3, 3, 0, 0]} maxBarSize={dotted ? 22 : 17} />
       </BarChart>
     </ChartContainer>
   );

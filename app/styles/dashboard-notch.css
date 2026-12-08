@@ -52,9 +52,85 @@ html .dashboard-public-page.dashboard-notch-frame.main-container {
   .dashboard-notch-frame .dashboard-main { padding: 84px 30px 30px; scroll-padding-top: 88px; }
 }
 
-/* El interruptor de tema reserva 44px de alto para el toque; en la muesca
-   (48px con 8px de aire arriba) se ajusta a su caja. */
-.dashboard-notch-actions button.theme-switch {
-  min-width: 44px;
-  min-height: 36px;
+.dashboard-navbar {
+  --dashboard-navbar-ink: #09090b;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-header);
+  color: var(--foreground);
+}
+
+.dashboard-navbar-row {
+  position: relative;
+  height: 56px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(12px, 2.5vw, 34px);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dashboard-navbar-center {
+  --curve-surface: var(--dashboard-navbar-ink);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  width: min(calc(100% - 410px), 700px);
+  height: 48px;
+  padding-inline: 18px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, .55vw, 10px);
+  translate: -50%;
+  background: var(--dashboard-navbar-ink);
+  filter: drop-shadow(0 12px 12px rgb(0 0 0 / .19));
+}
+
+.dashboard-navbar .dashboard-navbar-link {
+  padding: 7px 9px;
+  border-radius: 7px;
+  color: #c4c4ca;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dashboard-navbar .dashboard-navbar-link:not([aria-current="page"]):hover {
+  background: #202024;
+  color: #fff;
+}
+
+.dashboard-navbar .dashboard-navbar-link[aria-current="page"] {
+  background: var(--dashboard-brand);
+  color: #fff;
+}
+
+.dashboard-navbar-toggle {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--surface-border);
+  border-radius: 9px;
+  color: var(--foreground);
+}
+
+.dashboard-navbar :is(.dashboard-navbar-link, .dashboard-navbar-toggle):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.dashboard-navbar-mobile {
+  margin-inline: 12px;
+  max-height: calc(100dvh - 68px);
+  overflow-y: auto;
+  border-radius: 28px;
+  background: var(--dashboard-navbar-ink);
+  box-shadow: 0 12px 24px rgb(0 0 0 / .24);
+}
+
+.dashboard-navbar-mobile .dashboard-navbar-link { text-align: start; padding: 11px 12px; }
+
+@media (max-width: 700px) {
+  .dashboard-navbar-mobile { border-radius: 22px; }
 }

@@ -142,16 +142,27 @@
   background: var(--background);
 }
 
-/* Panel del formulario: una caja redondeada con línea fina, como el panel
-   derecho; el formulario (Clerk) queda centrado dentro, sin borde propio. */
+/* Panel del formulario: sin fondo ni borde, directamente sobre la página.
+   Solo el panel editorial es una tarjeta; dos cajas competían entre sí. */
 .auth-form-pane {
   display: flex;
   min-width: 0;
   flex-direction: column;
   padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
     max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  border: 1px solid var(--marketing-grid-line);
-  border-radius: 26px;
+}
+
+/* Cambio de tema: esquina superior derecha de la pantalla. En móvil queda a
+   la altura del logo; en escritorio, dentro de la esquina del panel rosa. */
+.auth-split { position: relative; }
+.auth-theme-toggle {
+  position: absolute;
+  top: calc(12px + max(1rem, env(safe-area-inset-top)));
+  right: calc(12px + max(1rem, env(safe-area-inset-right)));
+  z-index: 2;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
 }
 
 .auth-form-flow {
@@ -221,6 +232,7 @@
     gap: 24px;
   }
   .auth-form-pane { padding-inline: clamp(24px, 4vw, 64px); }
+  .auth-theme-toggle { top: 28px; right: 36px; }
   .auth-form-flow { justify-content: center; }
   .auth-editorial { min-height: 0; }
   .auth-editorial-copy { padding-top: clamp(0px, 3vh, 48px); }

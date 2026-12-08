@@ -24,6 +24,7 @@ export type LandingRole = 'gestores' | 'aliados' | 'developers';
  */
 const roleCopy = {
   gestores: {
+    heroImage: { src: '/images/access/portal-developers.webp', alt: 'Dos profesionales revisando información en un portátil' },
     label: 'Gestores',
     title: 'Control total para quienes mueven el dinero',
     heading: ['Control total', 'para quienes mueven el dinero'],
@@ -38,6 +39,7 @@ const roleCopy = {
     ],
   },
   aliados: {
+    heroImage: { src: '/images/marketing/aliados-acuerdo.webp', alt: 'Dos profesionales estrechándose la mano' },
     label: 'Aliados',
     title: 'Servicios financieros para ampliar tu alcance',
     heading: ['Servicios financieros', 'para ampliar tu alcance'],
@@ -52,6 +54,7 @@ const roleCopy = {
     ],
   },
   developers: {
+    heroImage: { src: developerArtwork.editor, alt: '' },
     label: 'Developers',
     title: 'La infraestructura para construir sin límites',
     heading: ['La infraestructura', 'para construir sin límites'],
@@ -163,13 +166,18 @@ function Header() {
 }
 
 /** `reducedMotion="user"`: con «reducir movimiento» Framer anula desplazamientos y bucles. */
-export function PublicMarketingLayout({ children }: { children: ReactNode }) {
+/**
+ * Marco de las páginas públicas: barra superior, contenido y pie.
+ * `showFooter={false}` para pantallas de error (404): sin pie, solo la
+ * barra para volver a navegar.
+ */
+export function PublicMarketingLayout({ children, showFooter = true }: { children: ReactNode; showFooter?: boolean }) {
   return <MotionConfig reducedMotion="user">
     <div className="landing-root">
       <a className="landing-skip-link" href="#landing-content">Saltar al contenido</a>
       <Header />
       <main id="landing-content">{children}</main>
-      <Footer />
+      {showFooter && <Footer />}
     </div>
   </MotionConfig>;
 }
@@ -421,7 +429,7 @@ function RoleHero({ role }: { role: LandingRole }) {
         <div className="lp-hero-card-back" aria-hidden="true" />
         <div className="lp-hero-card-front">
           <div className="lp-hero-card-media">
-            <Image src={isDevelopers ? developerArtwork.editor : marketingPortraits[role]} alt="" fill preload sizes="(max-width: 720px) 92vw, 640px" />
+            <Image src={copy.heroImage.src} alt={copy.heroImage.alt} fill preload sizes="(max-width: 720px) 92vw, 640px" />
           </div>
           <div className="lp-hero-card-foot">
             <p>{isDevelopers ? <>API y webhooks<br />para tu aplicación.</> : <>{copy.label}:<br />todo en un solo lugar.</>}</p>

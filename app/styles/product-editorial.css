@@ -66,9 +66,6 @@
   border-top: 1px solid var(--marketing-ink-tint);
 }
 
-.auth-split .auth-form-pane {
-  background: var(--marketing-editorial-bg);
-}
 
 .product-transaction-card {
   border-top: 5px solid var(--marketing-ink);

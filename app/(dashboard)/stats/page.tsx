@@ -1,6 +1,7 @@
 'use client';
 
-import { MetricArea, MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
+import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
 import { CommissionsPanel, ReconciliationPanel } from '@/components/dashboard/panels/stats-record-panels';
 import { RecentTransfersPanel } from '@/components/dashboard/transfer-record-panel';
 import { dailySeries, shareOf } from '@/lib/dashboard-series';
@@ -225,10 +226,10 @@ export default function StatsPage() {
           <MetricDesk />
         </MetricCard>
         <MetricCard title="Volumen total" value={fmt(stats?.monthlyVolume ?? 0)} caption="Acumulado de 30 días">
-          <MetricBars data={volumeTrend} seriesLabel="Volumen" format={formatTrend} />
+          <MetricBars dotted data={volumeTrend} seriesLabel="Volumen" format={formatTrend} />
         </MetricCard>
         <MetricCard title="Ticket promedio" value={fmt(stats?.averageTicket ?? 0)} caption="Promedio por envío completado">
-          <MetricArea data={ticketTrend} seriesLabel="Ticket" format={formatTrend} legend="Ticket por día · 7 días" />
+          <MetricLineChart data={ticketTrend} label="Ticket por día" format={formatTrend} />
         </MetricCard>
         <MetricCard
           layout="tiles"

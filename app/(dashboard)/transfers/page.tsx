@@ -16,22 +16,17 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { ArrowUpRight, ExternalLink, HandCoins, LifeBuoy, QrCode, Receipt, Send, Users } from '@/components/ui/hugeicons';
-import { MetricArea, MetricBars, MetricCard, MetricDesk, MetricRate, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { AgentTransfersCard } from '@/components/dashboard/agent-transfers-card';
+import { MetricBars, MetricCard, MetricDesk, MetricRate, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
 import { RecentTransfersPanel } from '@/components/dashboard/transfer-record-panel';
 import { dailySeries, lastDaysSeries } from '@/lib/dashboard-series';
 import { isTransferCompleted } from '@/lib/financial';
 import { SupportModal } from '@/components/layout/support-modal';
-import { Bar, BarChart, XAxis, YAxis } from 'recharts';
-import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { WalletTransferModal } from '@/components/wallet-transfer-modal';
 import { AgentPayoutModal } from '@/components/agent-payout-modal';
 import { AgentTransferModal } from '@/components/agent-transfer-modal';
 import { ClientWithdrawalModal } from '@/components/client-withdrawal-modal';
 import { RevolutPayoutModal } from '@/components/revolut-payout-modal';
-
-const weeklyVolumeConfig = {
-  amount: { label: 'Volumen', color: 'var(--chart-1)' },
-} satisfies ChartConfig;
 
 // El servidor sólo sirve la serie diaria a gestores y administración.
 // Si fallan los totales, las tarjetas muestran «—» y la tabla se sigue cargando.
@@ -153,7 +148,7 @@ export default function TransfersPage() {
             caption={<><span className="overview-tone-primary">{count(stats?.todayTransfers)} operaciones</span> registradas hoy</>}
           >
             {/* La cifra sólo suma completadas: la barra también, en la moneda de la pantalla. */}
-            <MetricBars
+            <MetricBars dotted
               data={lastDaysSeries(
                 recentTransfers.filter((transfer) => isTransferCompleted(transfer.status)),
                 (transfer) => transfer.created_at,
@@ -201,16 +196,9 @@ export default function TransfersPage() {
             caption={<><span className="overview-tone-primary">{dailyStats.slice(-7).reduce((sum, day) => sum + day.transfer_count, 0)} operaciones</span> últimos 7 días</>}
             action={{ label: 'Ver volumen semanal', icon: <ArrowUpRight />, onSelect: () => setShowWeeklyModal(true) }}
           >
-            <MetricBars data={dailySeries(dailyStats, (day) => convertCurrency(day.total_amount, 'XAF', displayCurrency))} seriesLabel="Volumen" format={(value) => formatCurrency(value, displayCurrency)} />
+            <MetricBars dotted data={dailySeries(dailyStats, (day) => convertCurrency(day.total_amount, 'XAF', displayCurrency))} seriesLabel="Volumen" format={(value) => formatCurrency(value, displayCurrency)} />
           </MetricCard>
-          <MetricCard
-            title="Envíos de gestores"
-            value={String(recentTransfers.length)}
-            caption="últimas operaciones cargadas"
-            action={{ label: 'Ver envíos de gestores', icon: <ArrowUpRight />, onSelect: () => setShowAgentsModal(true) }}
-          >
-            <MetricArea data={dailySeries(dailyStats, (day) => day.transfer_count)} seriesLabel="Operaciones" legend="Operaciones por día · 7 días" />
-          </MetricCard>
+          <AgentTransfersCard dailyStats={dailyStats} onOpen={() => setShowAgentsModal(true)} />
           <MetricCard
             layout="tiles"
             title="Disponible para operar"
@@ -328,36 +316,16 @@ export default function TransfersPage() {
               </div>
             </div>
 
-            {/* Gráfico a todo el ancho del cuerpo, sin ancho mínimo: el
-                `min-w-[380px]` con su envoltorio desplazable metía un scroll
-                horizontal dentro del modal. Las barras son horizontales, así
-                que se leen bien a cualquier ancho. Alto fijo (h-72): el cuerpo
-                se desplaza en vez de aplastar el gráfico. */}
-            <ChartContainer config={weeklyVolumeConfig} className="aspect-auto h-72 w-full">
-              <BarChart
-                accessibilityLayer
-                data={dailyStats.slice(-14).map((day) => ({
-                  name: formatDayOfMonth(day.date),
-                  amount: Math.round(convertCurrency(day.total_amount, 'XAF', displayCurrency)),
-                }))}
-                layout="vertical"
-                margin={{ left: 0, right: 8 }}
-              >
-                <XAxis type="number" dataKey="amount" hide />
-                <YAxis
-                  dataKey="name"
-                  type="category"
-                  tickLine={false}
-                  tickMargin={8}
-                  axisLine={false}
-                  width={34}
-                  tick={{ fontSize: 10, fill: 'currentColor', fontWeight: 700 }}
-                  className="text-muted-foreground"
-                />
-                <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel indicator="dot" />} />
-                <Bar dataKey="amount" fill="var(--color-amount)" radius={4} />
-              </BarChart>
-            </ChartContainer>
+            <MetricBars
+              dotted
+              className="overview-weekly-detail-chart"
+              data={dailyStats.slice(-14).map((day) => ({
+                label: formatDayOfMonth(day.date),
+                value: convertCurrency(day.total_amount, 'XAF', displayCurrency),
+              }))}
+              seriesLabel="Volumen"
+              format={(value) => formatCurrency(value, displayCurrency)}
+            />
           </DialogBody>
         </DialogContent>
       </Dialog>

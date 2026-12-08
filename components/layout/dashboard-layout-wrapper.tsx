@@ -8,14 +8,17 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
 import { useAppStore } from '@/lib/store';
 import { ThemeToggle } from "@/components/theme-toggle";
+import { themeOptions } from "@/components/ui/theme-switcher-1";
 import { useTheme } from "@/components/theme-provider";
-import { NotchHeader, type NotchItemData } from "@/components/ui/adaptive-notch-navigation-bar";
+import { DashboardNavbar } from "@/components/ui/navbar-section-2";
 import { DashboardLogo } from './dashboard-logo';
 import { 
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -33,8 +36,6 @@ import {
   AlertTriangle,
   FileText,
   ShieldCheck,
-  Moon,
-  Sun,
 } from '@/components/ui/hugeicons';
 import dynamic from 'next/dynamic';
 import { NotificationsDropdown } from './notifications-dropdown';
@@ -127,10 +128,9 @@ const COOKIE_CONSENT_GLOBAL_STORAGE_KEY = `${COOKIE_CONSENT_STORAGE_KEY_PREFIX}:
 const COOKIE_CONSENT_COOKIE_NAME = 'fondoseg_cookie_consent';
 const COOKIE_CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 400;
 
-// Controles redondos de las muescas de la cabecera: caben en los 40px de alto
-// de la muesca y se leen sobre su fondo (zinc-950 en claro, zinc-200 en oscuro).
+// Acciones del dashboard situadas junto al menú principal.
 const NOTCH_ACTION_CLASSES =
-  "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-600 dark:hover:bg-zinc-300 dark:hover:text-zinc-950 dark:focus-visible:ring-zinc-500";
+  "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const NOTCH_BADGE_CLASSES =
   "absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--state-danger)] px-1 text-[10px] font-bold leading-none text-white";
 
@@ -226,7 +226,7 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
   const router = useRouter();
   const searchParams = useSearchParams();
   const { signOut } = useClerk();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, themes, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -394,14 +394,6 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
         { href: '/history', label: 'Actividad', icon: History },
       ];
 
-  const isNavItemActive = (href: string) => pathname === href;
-
-  // Los destinos de la cabecera se identifican por su ruta.
-  // Enlaces de texto sin icono (el único que lo conserva es «Documentación»,
-  // que aquí no aparece).
-  const notchItems: NotchItemData[] = navItems.map(({ href, label }) => ({ id: href, label }));
-  const activeNavHref = navItems.find((item) => isNavItemActive(item.href))?.href ?? '';
-
   // Los elementos de la cabecera son botones y no <Link>: se precargan a mano
   // para que la navegación siga siendo inmediata.
   const navPrefetchKey = navItems.map((item) => item.href).join('|');
@@ -413,8 +405,6 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
     if (href === '/dashboard') scrollMainToTop();
     router.push(href);
   }, [router, scrollMainToTop]);
-
-  const isDarkTheme = mounted && resolvedTheme === 'dark';
 
   // Menú de usuario: el mismo en la muesca de escritorio y en la isla
   // compacta. Cada una pasa su propia ref para que el foco vuelva al
@@ -471,12 +461,16 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
             <span>Usuarios conectados</span>
           </DropdownMenuItem>
         )}
-        {/* En teléfonos el interruptor de tema no cabe en la isla. */}
         {withThemeItem && (
-          <DropdownMenuItem className="sm:hidden" onClick={() => setTheme(isDarkTheme ? 'light' : 'dark')}>
-            {isDarkTheme ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
-            <span>{isDarkTheme ? 'Modo claro' : 'Modo oscuro'}</span>
-          </DropdownMenuItem>
+          <DropdownMenuRadioGroup className="sm:hidden" aria-label="Tema" value={theme}>
+            <DropdownMenuLabel>Tema</DropdownMenuLabel>
+            {themeOptions.filter(({ value }) => themes.includes(value)).map(({ icon: Icon, value, label }) => (
+              <DropdownMenuRadioItem key={value} value={value} onSelect={() => setTheme(value)}>
+                <Icon aria-hidden="true" />
+                {label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push('/landing/privacidad')}>
@@ -513,7 +507,7 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
 
   const desktopLogo = (
     <Link href="/dashboard" aria-label="FondosEG dashboard" className="flex h-8.5 items-center" onClick={scrollMainToTop}>
-      <DashboardLogo size="sm" iconClassName="h-7 w-7" labelClassName="text-lg text-zinc-50 dark:text-zinc-950" />
+      <DashboardLogo size="sm" iconClassName="h-7 w-7" labelClassName="text-lg" />
     </Link>
   );
 
@@ -543,27 +537,22 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
 
   return (
     <div suppressHydrationWarning className="dashboard-public-page dashboard-notch-frame main-container font-sans">
-      {/* Marco de la cabecera de muescas: el fondo del marco es el color de las
-          muescas, y la tarjeta interior (bordes redondeados desde `md`) es la
-          que se desplaza. Las muescas cuelgan del borde superior de la tarjeta. */}
       <div className="dashboard-shell relative flex flex-col">
-        <NotchHeader
-          items={notchItems}
-          activeId={activeNavHref}
-          fallbackLabel="Menú"
+        <DashboardNavbar
+          items={navItems}
+          activeHref={pathname}
           logo={desktopLogo}
           mobileLogo={mobileLogo}
-          rightContent={desktopActions}
-          mobileRightContent={mobileActions}
-          onActiveChange={handleNavSelect}
+          actions={desktopActions}
+          mobileActions={mobileActions}
+          onNavigate={handleNavSelect}
         />
 
         {/* Content Area */}
         {/*
           `<main>` es el único contenedor desplazable en todos los tamaños: la
-          carcasa mide exactamente el alto de la ventana y las muescas quedan
-          fijas arriba. El relleno superior deja sitio a las muescas (lo fija
-          `.dashboard-notch-frame .dashboard-main` en dashboard-mobile.css).
+          carcasa mide exactamente el alto de la ventana y la cabecera queda
+          fija arriba.
 
           `@container` implica contención de layout: `<main>` pasa a ser el
           bloque contenedor de cualquier `position: fixed` que cuelgue de él y

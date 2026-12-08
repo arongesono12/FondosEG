@@ -1,5 +1,6 @@
 'use client';
 
+import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
 import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,9 +15,9 @@ import type { AgentWithBalance, UserRole } from '@/types';
 import { ArrowUpRight, Users, CheckCircle, AlertCircle } from '@/components/ui/hugeicons';
 import { useAppStore } from '@/lib/store';
 import { isAdminRole } from '@/lib/roles';
-import { MetricBars, MetricCard, MetricDesk, MetricRate, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
 import { AgentsRecordPanel } from '@/components/dashboard/panels/agent-record-panels';
-import { rankedSeries, shareOf } from '@/lib/dashboard-series';
+import { rankedSeries } from '@/lib/dashboard-series';
 import { LOW_FLOAT_THRESHOLD } from '@/lib/financial';
 
 export default function AgentsPage() {
@@ -292,10 +293,16 @@ export default function AgentsPage() {
           value={formatCurrency(totalFloat)}
           caption={<><span className="overview-tone-primary">{agents.length} gestores</span> saldo agregado</>}
         >
-          <MetricBars data={rankedSeries(agents, (agent) => agent.name, (agent) => Number(agent.balance || 0))} seriesLabel="Float" format={formatCurrency} />
+          <MetricBars dotted data={rankedSeries(agents, (agent) => agent.name, (agent) => Number(agent.balance || 0))} seriesLabel="Float" format={formatCurrency} />
         </MetricCard>
         <MetricCard title="Bajo umbral" value={String(lowFloatAgents)} caption={`Por debajo de ${formatCurrency(LOW_FLOAT_THRESHOLD)}`}>
-          <MetricRate value={shareOf(lowFloatAgents, agents.length)} label={`${shareOf(lowFloatAgents, agents.length)}% de los gestores bajo el umbral`} />
+          <MetricLineChart
+            label="Gestores"
+            data={[
+              { label: 'Bajo umbral', value: lowFloatAgents },
+              { label: 'En umbral o más', value: agents.length - lowFloatAgents },
+            ]}
+          />
         </MetricCard>
         <MetricCard
           layout="tiles"

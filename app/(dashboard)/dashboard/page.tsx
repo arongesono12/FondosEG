@@ -1,5 +1,6 @@
 'use client';
 
+import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
 import { DashboardMetric } from '@/components/dashboard/dashboard-metric';
 import { useState } from 'react';
 import { DashboardOverview } from '@/components/dashboard/dashboard-overview';
@@ -9,7 +10,7 @@ import { cn, convertCurrency, formatCurrency, formatDateShort } from '@/lib/util
 import { useRemoteBlock } from '@/lib/use-remote-block';
 import { isAdminRole } from '@/lib/roles';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { DashboardRankingSkeleton, DashboardSkeleton } from '@/components/dashboard/dashboard-skeleton';
 import { SupportModal } from '@/components/layout/support-modal';
 import {
   AlertTriangle,
@@ -44,7 +45,6 @@ export default function DashboardPage() {
   const money = (amount: number | undefined) => (stats ? fmt(amount ?? 0) : '—');
   const count = (value: number | undefined) => (stats ? String(value ?? 0) : '—');
   const percent = (value: number) => (stats ? `${value}%` : '—');
-  const reservedBalance = stats?.reservedBalance ?? stats?.pendingExposure;
   const totalStates = (stats?.completedTransfers ?? 0) + (stats?.pendingTransfers ?? 0) + (stats?.cancelledTransfers ?? 0);
   const settlementRate = stats?.settlementRate ?? 0;
   const pendingRate = totalStates ? Math.round(((stats?.pendingTransfers ?? 0) / totalStates) * 100) : 0;
@@ -66,21 +66,7 @@ export default function DashboardPage() {
   // Esqueleto de página solo en la primera carga de los indicadores; después
   // cada bloque gestiona su propio estado.
   if (!user || (statsBlock.status === 'loading' && !stats)) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-40 w-full rounded-4xl" />
-        <div className="grid gap-4 @xl:grid-cols-2 @4xl:grid-cols-4">
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
-        </div>
-        <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <Skeleton className="h-80" />
-          <Skeleton className="h-80" />
-        </div>
-      </div>
-    );
+    return <DashboardSkeleton metricsCount={additionalMetrics.length} showHealth={!isClient} showRanking={isAdmin} />;
   }
 
   return (
@@ -132,7 +118,14 @@ export default function DashboardPage() {
             </div>
             <div className="grid gap-3 @xl:grid-cols-2">
               <div className="dashboard-tray-inset rounded-3xl border border-border/10 bg-background/70 p-4"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{isAdmin ? 'Gestores activos' : isGestor ? 'Clientes atendidos' : 'Confirmadas'}</p><p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{count(isAdmin ? stats?.activeAgents : isGestor ? stats?.totalClients : stats?.completedTransfers)}</p></div>
-              <div className="dashboard-tray-inset rounded-3xl border border-border/10 bg-background/70 p-4"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{isClient ? 'Saldo retenido' : 'Bajo umbral'}</p><p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{isClient ? money(reservedBalance) : count(stats?.agentsBelowThreshold)}</p></div>
+              <div className="dashboard-tray-inset rounded-3xl border border-border/10 bg-background/70 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Bajo umbral</p>
+                <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{count(stats?.agentsBelowThreshold)}</p>
+                <MetricLineChart
+                  data={stats?.agentsBelowThreshold === undefined ? [] : [{ label: 'Actual', value: stats.agentsBelowThreshold }]}
+                  label="Gestores bajo umbral"
+                />
+              </div>
               <div className="dashboard-tray-inset rounded-3xl border border-border/10 bg-background/70 p-4"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{isClient ? 'Pendientes' : 'Disponibles para pago'}</p><p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{count(isClient ? stats?.pendingTransfers : stats?.pickupReadyTransfers)}</p></div>
               <div className="dashboard-tray-inset rounded-3xl border border-border/10 bg-background/70 p-4"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{isClient ? 'Ticket medio' : 'Clientes únicos'}</p><p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{isClient ? money(stats?.averageTicket) : count(stats?.totalClients)}</p></div>
             </div>
@@ -153,7 +146,7 @@ export default function DashboardPage() {
               {agentsBlock.status === 'error' && !agentsBlock.data ? (
                 <BlockError message="No se pudo cargar el ranking de gestores." onRetry={agentsBlock.reload} />
               ) : agentsBlock.status === 'loading' && !agentsBlock.data ? (
-                <div className="space-y-3" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
+                <DashboardRankingSkeleton />
               ) : agentStats.length === 0 ? (
                 <p className="rounded-3xl border border-dashed border-border/20 p-5 text-sm font-medium text-muted-foreground">Todavía no hay actividad de gestores para mostrar.</p>
               ) : agentStats.slice(0, 5).map((agent, index) => (

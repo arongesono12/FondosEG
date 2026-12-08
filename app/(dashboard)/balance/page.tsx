@@ -1,5 +1,6 @@
 'use client';
 
+import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
 import { MetricArea, MetricBars, MetricCard, MetricDesk, MetricRate, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
 import { AgentAvailabilityPanel } from '@/components/dashboard/panels/agent-record-panels';
 import { AccountMovementsPanel, CurrencyBalancesPanel, WithdrawalsPanel } from '@/components/dashboard/panels/balance-record-panels';
@@ -157,14 +158,20 @@ export default function BalancePage() {
             value={formatCurrency(totalNetworkFloat)}
             caption={<><span className="overview-tone-primary">{agents.length} gestores</span> saldo agregado</>}
           >
-            <MetricBars data={rankedSeries(agents, (agent) => agent.name, (agent) => Number(agent.balance || 0))} seriesLabel="Float" format={formatCurrency} />
+            <MetricBars dotted data={rankedSeries(agents, (agent) => agent.name, (agent) => Number(agent.balance || 0))} seriesLabel="Float" format={formatCurrency} />
           </MetricCard>
           <MetricCard
             title="Umbral crítico"
             value={String(lowFloatAgents)}
             caption={`Por debajo de ${formatCurrency(LOW_FLOAT_THRESHOLD)}`}
           >
-            <MetricRate value={shareOf(lowFloatAgents, agents.length)} label={`${shareOf(lowFloatAgents, agents.length)}% de los gestores bajo el umbral`} />
+            <MetricLineChart
+              label="Gestores"
+              data={[
+                { label: 'Bajo umbral', value: lowFloatAgents },
+                { label: 'En umbral o más', value: agents.length - lowFloatAgents },
+              ]}
+            />
           </MetricCard>
           <MetricCard
             layout="tiles"

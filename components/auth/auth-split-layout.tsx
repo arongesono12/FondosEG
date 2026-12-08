@@ -43,7 +43,6 @@ export function AuthSplitLayout({
           >
             <DashboardLogo size="sm" priority />
           </Link>
-          <ThemeToggle />
         </header>
 
         <div className="auth-form-flow">
@@ -52,6 +51,13 @@ export function AuthSplitLayout({
             {children}
           </div>
         </div>
+      </div>
+
+      {/* Cambio de tema en la esquina superior derecha de la pantalla (sobre
+          el panel editorial en escritorio). Fuera del panel, que va
+          aria-hidden, para que siga siendo accesible. */}
+      <div className="auth-theme-toggle">
+        <ThemeToggle />
       </div>
 
       {/* Panel derecho: titular arriba a la izquierda; la foto, en una ventana
