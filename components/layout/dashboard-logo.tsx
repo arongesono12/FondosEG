@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
-import { brandMark } from '@/lib/brand';
+import { BrandMark } from './brand-mark';
+import { brandMarkColor } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 
 type DashboardLogoSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -9,6 +10,8 @@ interface DashboardLogoProps {
   className?: string;
   iconClassName?: string;
   labelClassName?: string;
+  /** Superficie oscura en los dos temas: fuerza el logo claro. */
+  onDark?: boolean;
   priority?: boolean;
   showLabel?: boolean;
   size?: DashboardLogoSize;
@@ -32,20 +35,28 @@ export function DashboardLogo({
   className,
   iconClassName,
   labelClassName,
+  onDark = false,
   priority = false,
   showLabel = true,
   size = 'md',
 }: DashboardLogoProps) {
   return (
-    <div className={cn('flex items-center gap-2', className)}>
+    <div className={cn('group/logo flex items-center gap-2', className)}>
       <div className={cn('relative flex items-center justify-center', iconSizeClasses[size], iconClassName)}>
         <div className="relative w-full h-full">
-          <Image
-            {...brandMark}
+          <BrandMark
             alt={showLabel ? "" : "FondosEG"}
+            onDark={onDark}
+            priority={priority}
+            className="object-contain w-full h-full transition-opacity duration-200 ease-out group-hover/logo:opacity-0"
+          />
+          {/* Al pasar el ratón, el logo recupera sus colores. */}
+          <Image
+            {...brandMarkColor}
+            alt=""
+            aria-hidden="true"
             unoptimized
-            preload={priority}
-            className="object-contain w-full h-full"
+            className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-200 ease-out group-hover/logo:opacity-100 print:hidden"
           />
         </div>
       </div>

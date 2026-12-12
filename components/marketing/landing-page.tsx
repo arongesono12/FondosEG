@@ -135,7 +135,7 @@ function Header() {
   return <header className="lp-nav">
     <div className="lp-shell lp-nav-bar">
       <Link href="/" aria-label="FondosEG inicio" className="lp-nav-logo" onClick={close}>
-        <DashboardLogo size="sm" priority iconClassName="h-7 w-7" labelClassName="text-lg" />
+        <DashboardLogo size="sm" priority iconClassName="h-9 w-9" labelClassName="text-xl" />
       </Link>
       <nav id="lp-nav-menu" aria-label="Principal" className={cn('lp-nav-links', open && 'is-open')}>
         {NAV_LINKS.map((link) => <Link key={link.href} href={link.href} aria-current={pathname === link.href ? 'page' : undefined} onClick={close}>{link.label}</Link>)}
@@ -366,7 +366,7 @@ function BalancePreview({ role = 'aliados' }: { role?: LandingRole }) {
   return <div className="lp-roles-preview" role="img" aria-label="Vista de ejemplo del panel de FondosEG: saldo disponible y último envío">
     <div className="lp-preview-balance">
       <div className="lp-preview-top">
-        <DashboardLogo size="sm" iconClassName="h-7 w-7" labelClassName="text-lg" />
+        <DashboardLogo size="sm" onDark iconClassName="h-7 w-7" labelClassName="text-lg" />
         <div className="lp-preview-profile">
           <span className="lp-chip lp-chip--brand">Vista de ejemplo</span>
           <Image src={marketingPortraits[role]} alt="" width={52} height={52} />
@@ -393,7 +393,7 @@ function WebhookPreview() {
   return <div className="lp-roles-preview" role="img" aria-label="Vista de ejemplo de un aviso de webhook de FondosEG">
     <div className="lp-preview-balance">
       <div className="lp-preview-top">
-        <DashboardLogo size="sm" iconClassName="h-7 w-7" labelClassName="text-lg" />
+        <DashboardLogo size="sm" onDark iconClassName="h-7 w-7" labelClassName="text-lg" />
         <div className="lp-preview-profile">
           <span className="lp-chip lp-chip--brand">Vista de ejemplo</span>
           <Webhook className="lp-webhook-icon" aria-hidden="true" />
@@ -504,7 +504,7 @@ function CtaSection({ developer = false }: { developer?: boolean }) {
     <section className="cta-section">
       <BorderBeam />
       <div className="lp-cta-brand">
-        <DashboardLogo size="md" labelClassName="text-2xl" />
+        <DashboardLogo size="md" onDark labelClassName="text-2xl" />
         <Link href={href} className="lp-round-link lp-round-link--brand" aria-label={label}><ArrowUpRight aria-hidden="true" /></Link>
       </div>
       <div className="lp-cta-copy">

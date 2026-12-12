@@ -507,13 +507,13 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
 
   const desktopLogo = (
     <Link href="/dashboard" aria-label="FondosEG dashboard" className="flex h-8.5 items-center" onClick={scrollMainToTop}>
-      <DashboardLogo size="sm" iconClassName="h-7 w-7" labelClassName="text-lg" />
+      <DashboardLogo size="sm" iconClassName="h-9 w-9" labelClassName="text-xl" />
     </Link>
   );
 
   const mobileLogo = (
     <Link href="/dashboard" aria-label="FondosEG dashboard" className="flex h-8.5 items-center" onClick={scrollMainToTop}>
-      <DashboardLogo size="sm" iconClassName="h-7 w-7" showLabel={false} />
+      <DashboardLogo size="sm" iconClassName="h-9 w-9" showLabel={false} />
     </Link>
   );
 

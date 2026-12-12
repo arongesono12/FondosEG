@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-40.76 -32.83 808.36 695.15" width="714" height="614"><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description><dc:creator>RealFaviconGenerator</dc:creator><dc:source>https://realfavicongenerator.net</dc:source></rdf:Description></rdf:RDF></metadata><defs>
+    <style>
+      .cls-1{fill:#e8305b}
+      .cls-2{fill:#dc1846}
+      .cls-3{fill:url(#linear-gradient-1)}
+      .cls-4{fill:#b32546}
+      .cls-5{fill:#ffffff}
+    </style>
+    <linearGradient id="linear-gradient-1" x1="-1.034" y1="540.082" x2="739.383" y2="278.665" spreadMethod="repeat" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#29abe2"></stop>
+      <stop offset="0.803" stop-color="#2e3192"></stop>
+    </linearGradient>
+  </defs><title>Asset 1</title><g id="Layer_5_copy" data-name="Layer 5 copy">
+    <path d="M370.597 13.367 L655.28 234.5 C683.002 256.033 688.018 295.962 666.485 323.684 L542.184 483.707 C520.651 511.428 480.722 516.445 453.001 494.911 L168.317 273.778 C140.596 252.245 135.579 212.316 157.112 184.595 L281.413 24.572 C302.946 -3.15 342.875 -8.166 370.597 13.367 Z" class="cls-1"></path>
+  </g><g id="Layer_2_copy" data-name="Layer 2 copy">
+    <g id="Layer_1" data-name="Layer 1" data-vc-layer="sublayer">
+      <g id="Layer_5" data-name="Layer 5" data-vc-layer="sublayer">
+        <path d="M245.133 60.977 L508.025 206.773 C538.722 223.797 549.807 262.483 532.782 293.18 L448.092 445.889 C431.068 476.586 392.382 487.671 361.685 470.646 L98.793 324.851 C68.096 307.827 57.012 269.141 74.036 238.443 L158.726 85.735 C175.75 55.037 214.436 43.953 245.133 60.977 Z" class="cls-2"></path>
+      </g>
+      <path d="M54.312 189.123 L684.702 190.076 C703.004 190.104 717.818 204.963 717.79 223.265 L717.226 596.536 C717.198 614.838 702.339 629.652 684.037 629.625 L53.647 628.671 C35.345 628.643 20.531 613.784 20.559 595.483 L21.123 222.211 C21.151 203.909 36.01 189.095 54.312 189.123 Z" class="cls-3"></path>
+    </g>
+    <path d="M0 340.214 C2.924 339.985 5.88 339.852 8.864 339.817 L220.386 337.369 C283.252 336.642 334.725 380.146 335.355 434.539 C335.984 488.933 285.532 533.617 222.666 534.345 L11.144 536.793 C8.16 536.827 5.201 536.762 2.273 536.601 Z" class="cls-1"></path>
+    <g id="Layer_7" data-name="Layer 7" data-vc-layer="sublayer">
+      <polygon points="20.648,536.683 2.273,536.601 20.606,563.954" class="cls-4"></polygon>
+    </g>
+    <path d="M195.039 447.463 C186.454 423.148 199.206 396.476 223.522 387.891 C247.837 379.306 274.509 392.058 283.094 416.374 C291.679 440.69 278.927 467.361 254.611 475.946 C230.295 484.531 203.624 471.779 195.039 447.463 Z" class="cls-5"></path>
+  </g></svg>

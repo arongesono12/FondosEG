@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { ClerkProvider } from "@clerk/nextjs";
 import { esES } from "@clerk/localizations";
-import { brandAssets, brandMark } from "@/lib/brand";
+import { brandAssets } from "@/lib/brand";
 import { clerkAppearance } from "@/lib/clerk-appearance";
 import "@fontsource/plus-jakarta-sans/400.css";
 import "@fontsource/plus-jakarta-sans/500.css";
@@ -16,13 +16,14 @@ import { ThemeProvider, themeScript } from "@/components/theme-provider";
 export const metadata: Metadata = {
   title: "FondosEG - Gestión de Envíos de Dinero",
   description: "Plataforma profesional para gestionar envíos de dinero entre personas a través de gestores",
-  manifest: `${brandAssets}/site.webmanifest?v=wallet`,
+  manifest: `${brandAssets}/site.webmanifest?v=wallet2`,
   icons: {
     icon: [
-      { url: brandMark.src, type: "image/svg+xml", sizes: "any" },
-      { url: `${brandAssets}/favicon-96x96.png?v=wallet`, type: "image/png", sizes: "96x96" },
+      // La pestaña es del navegador: sigue el tema del sistema, no el de la app.
+      { url: `${brandAssets}/favicon-light.png`, type: "image/png", sizes: "96x96", media: "(prefers-color-scheme: light)" },
+      { url: `${brandAssets}/favicon-dark.png`, type: "image/png", sizes: "96x96", media: "(prefers-color-scheme: dark)" },
     ],
-    apple: [{ url: `${brandAssets}/apple-touch-icon.png?v=wallet`, sizes: "180x180" }],
+    apple: [{ url: `${brandAssets}/apple-touch-icon.png?v=wallet2`, sizes: "180x180" }],
   },
 };
 
