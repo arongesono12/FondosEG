@@ -3,7 +3,7 @@
 import { ChangeEvent, useEffect, useRef, useState, useTransition } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { DashboardLogo } from '@/components/layout/dashboard-logo';
+import { ProfileSkeleton } from '@/components/dashboard/module-skeletons';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ConnectedApps } from '@/components/profile/connected-apps';
@@ -285,9 +285,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6">
       {!user ? (
-        <div className="flex h-[400px] items-center justify-center">
-          <DashboardLogo className="h-8 w-auto animate-pulse" />
-        </div>
+        <ProfileSkeleton />
       ) : (
         <>
       <div className="flex flex-col space-y-2">

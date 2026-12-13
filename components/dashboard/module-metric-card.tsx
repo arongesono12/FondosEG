@@ -5,12 +5,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
-import { Skeleton } from '@/components/ui/skeleton';
 import { DashboardCard } from '@/components/dashboard/dashboard-card';
 import type { MetricPoint } from '@/lib/dashboard-series';
 import { cn } from '@/lib/utils';
 
-const METRIC_CARD_COUNT = 4;
 const DEFAULT_FORMAT = (value: number): string => String(value);
 
 /** El `.overview` exterior aporta a los módulos los mismos iconos y focos que al dashboard. */
@@ -18,14 +16,6 @@ export function ModuleMetrics({ label, children }: { label: string; children: Re
   return (
     <div className="overview">
       <section className="overview-metrics" aria-label={label}>{children}</section>
-    </div>
-  );
-}
-
-export function ModuleMetricsSkeleton() {
-  return (
-    <div className="overview-metrics">
-      {Array.from({ length: METRIC_CARD_COUNT }, (_, index) => <Skeleton key={index} className="h-60.5" />)}
     </div>
   );
 }

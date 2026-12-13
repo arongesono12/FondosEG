@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
+import { AgentsSkeleton } from '@/components/dashboard/module-skeletons';
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { getAgents, toggleAgentStatus, topUpAgentBalance, resetAgentBalance, createAgent } from '@/services/agent';
@@ -15,7 +15,7 @@ import type { AgentWithBalance, UserRole } from '@/types';
 import { ArrowUpRight, Users, CheckCircle, AlertCircle } from '@/components/ui/hugeicons';
 import { useAppStore } from '@/lib/store';
 import { isAdminRole } from '@/lib/roles';
-import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics } from '@/components/dashboard/module-metric-card';
 import { AgentsRecordPanel } from '@/components/dashboard/panels/agent-record-panels';
 import { rankedSeries } from '@/lib/dashboard-series';
 import { LOW_FLOAT_THRESHOLD } from '@/lib/financial';
@@ -168,13 +168,7 @@ export default function AgentsPage() {
   }
 
   if (loading) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-20 w-full rounded-2xl" />
-        <ModuleMetricsSkeleton />
-        <Skeleton className="h-72" />
-      </div>
-    );
+    return <AgentsSkeleton />;
   }
 
   return (

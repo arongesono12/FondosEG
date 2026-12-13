@@ -14,10 +14,6 @@ export function PageShellSkeleton({ className }: { className?: string }) {
   );
 }
 
-export function DashboardPageSkeleton() {
-  return <PageShellSkeleton />;
-}
-
 export function AuthPageSkeleton() {
   return (
     <div className="app-card mx-auto w-full max-w-md p-6">

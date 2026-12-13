@@ -45,7 +45,7 @@ arco del anillo siempre sale del dato, y el desglose queda debajo en filas.
   `ModuleMetrics` y usa `MetricCard` con un visual inferior: `MetricDesk`,
   `MetricBars`, `MetricArea`, `MetricRate` o `MetricTiles`. Las series salen de
   `lib/dashboard-series.ts` y siempre usan datos reales del módulo. Mientras
-  carga, `ModuleMetricsSkeleton` reserva el mismo espacio.
+  carga, `MetricCardsSkeleton` (`skeleton-parts.tsx`) reserva el mismo espacio.
 - Rejilla de indicadores: `.overview-metrics` pasa de cuatro a dos columnas y a
   una según el ancho del contenedor, además del de la ventana.
 - Indicadores de la bandeja del dashboard: `DashboardMetric`, desde

@@ -1,7 +1,7 @@
 'use client';
 
 import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
-import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics } from '@/components/dashboard/module-metric-card';
 import { lastDaysSeries } from '@/lib/dashboard-series';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppStore } from '@/lib/store';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
+import { HistorySkeleton } from '@/components/dashboard/module-skeletons';
 import { correctTransfer, getTransferHistory, type TransferHistoryStatus } from '@/modules/transfers/http/client';
 import { isTransferCompleted, isTransferPending, normalizeTransferStatus } from '@/lib/financial';
 import { formatCurrency, formatDate, getStatusText } from '@/lib/utils';
@@ -238,13 +238,7 @@ export default function HistoryPage() {
 
   // Sólo en la primera carga: tras un fallo, el esqueleto desmontaría la búsqueda abierta.
   if (!user || (!hasLoadedOnce && !hasFailedLoad && listStatus === 'loading')) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-32 w-full rounded-4xl" />
-        <ModuleMetricsSkeleton />
-        <Skeleton className="h-72" />
-      </div>
-    );
+    return <HistorySkeleton />;
   }
 
   return (

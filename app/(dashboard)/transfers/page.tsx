@@ -7,7 +7,7 @@ import type { DashboardStats, DailyTransferStats, Transfer, UserRole } from '@/t
 import { formatCurrency, convertCurrency, formatDayOfMonth, getInitials, getStatusText, getStatusColor } from '@/lib/utils';
 import { HttpError } from '@/services/http';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
+import { TransfersSkeleton } from '@/components/dashboard/module-skeletons';
 import { 
   Dialog,
   DialogBody,
@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { ArrowUpRight, ExternalLink, HandCoins, LifeBuoy, QrCode, Receipt, Send, Users } from '@/components/ui/hugeicons';
 import { AgentTransfersCard } from '@/components/dashboard/agent-transfers-card';
-import { MetricBars, MetricCard, MetricDesk, MetricRate, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { MetricBars, MetricCard, MetricDesk, MetricRate, MetricTiles, ModuleMetrics } from '@/components/dashboard/module-metric-card';
 import { RecentTransfersPanel } from '@/components/dashboard/transfer-record-panel';
 import { dailySeries, lastDaysSeries } from '@/lib/dashboard-series';
 import { isTransferCompleted } from '@/lib/financial';
@@ -104,12 +104,7 @@ export default function TransfersPage() {
   };
 
   if (loading) {
-    return (
-      <div className="space-y-6">
-        <ModuleMetricsSkeleton />
-        <Skeleton className="h-72" />
-      </div>
-    );
+    return <TransfersSkeleton role={user?.role} />;
   }
 
   const totalWeekly = dailyStats.slice(-7).reduce((sum, d) => sum + d.total_amount, 0);

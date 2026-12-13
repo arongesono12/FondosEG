@@ -66,7 +66,7 @@ export default function DashboardPage() {
   // Esqueleto de página solo en la primera carga de los indicadores; después
   // cada bloque gestiona su propio estado.
   if (!user || (statsBlock.status === 'loading' && !stats)) {
-    return <DashboardSkeleton metricsCount={additionalMetrics.length} showHealth={!isClient} showRanking={isAdmin} />;
+    return <DashboardSkeleton role={user?.role} />;
   }
 
   return (

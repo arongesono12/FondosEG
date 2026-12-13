@@ -1,7 +1,7 @@
 'use client';
 
 import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
-import { MetricArea, MetricBars, MetricCard, MetricDesk, MetricRate, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { MetricArea, MetricBars, MetricCard, MetricDesk, MetricRate, MetricTiles, ModuleMetrics } from '@/components/dashboard/module-metric-card';
 import { AgentAvailabilityPanel } from '@/components/dashboard/panels/agent-record-panels';
 import { AccountMovementsPanel, CurrencyBalancesPanel, WithdrawalsPanel } from '@/components/dashboard/panels/balance-record-panels';
 import { RecentTransfersPanel } from '@/components/dashboard/transfer-record-panel';
@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
+import { BalanceSkeleton } from '@/components/dashboard/module-skeletons';
 import { getAgentBalance, getAgentTransactions, getAgents, topUpAgentBalance } from '@/services/agent';
 import { getTransfers } from '@/modules/transfers/http/client';
 import { fetchJSON } from '@/services/http';
@@ -125,13 +125,7 @@ export default function BalancePage() {
   const reservedShare = primaryClientCurrency ? shareOf(primaryClientCurrency.reserved, primaryClientCurrency.gross) : 0;
 
   if (loading) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-36 w-full rounded-4xl" />
-        <ModuleMetricsSkeleton />
-        <Skeleton className="h-80" />
-      </div>
-    );
+    return <BalanceSkeleton role={user?.role} />;
   }
 
   if (isAdmin) {

@@ -1,7 +1,7 @@
 'use client';
 
 import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
-import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics } from '@/components/dashboard/module-metric-card';
 import { CommissionsPanel, ReconciliationPanel } from '@/components/dashboard/panels/stats-record-panels';
 import { RecentTransfersPanel } from '@/components/dashboard/transfer-record-panel';
 import { dailySeries, shareOf } from '@/lib/dashboard-series';
@@ -16,7 +16,7 @@ import { isAdminRole, isSuperAdminRole } from '@/lib/roles';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { StatsSkeleton } from '@/components/dashboard/module-skeletons';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { type ChartConfig, ChartContainer } from '@/components/ui/chart';
 import { ActivityBarChart, ShareRadialChart, type ShareRow } from '@/components/dashboard/stats-charts';
@@ -147,16 +147,7 @@ export default function StatsPage() {
   };
 
   if (loading) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-36 w-full rounded-4xl" />
-        <ModuleMetricsSkeleton />
-        <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)]">
-          <Skeleton className="h-96" />
-          <Skeleton className="h-96" />
-        </div>
-      </div>
-    );
+    return <StatsSkeleton role={user?.role} />;
   }
 
   if (!isAdmin && !isGestor) {

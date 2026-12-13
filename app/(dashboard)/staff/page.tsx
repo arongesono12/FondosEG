@@ -1,7 +1,7 @@
 'use client';
 
 import { MetricLineChart } from '@/components/dashboard/metric-line-chart';
-import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics, ModuleMetricsSkeleton } from '@/components/dashboard/module-metric-card';
+import { MetricBars, MetricCard, MetricDesk, MetricTiles, ModuleMetrics } from '@/components/dashboard/module-metric-card';
 import { ManagedUsersPanel, StaffActivityPanel, StaffTeamPanel } from '@/components/dashboard/panels/staff-record-panels';
 import { lastDaysSeries } from '@/lib/dashboard-series';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -36,6 +36,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { StaffSkeleton } from '@/components/dashboard/module-skeletons';
 import { cn, formatCurrency, formatDate, getStatusText } from '@/lib/utils';
 import { getRoleLabel, isSuperAdminRole } from '@/lib/roles';
 import { ArrowUpRight, Download, Search, Shield, ShieldCheck, UserPlus, X } from '@/components/ui/hugeicons';
@@ -331,13 +332,7 @@ export default function StaffPage() {
   }
 
   if (loading) {
-    return (
-      <div className="space-y-6">
-        <ModuleMetricsSkeleton />
-        <Skeleton className="h-96 w-full rounded-3xl" />
-        <Skeleton className="h-96 w-full rounded-3xl" />
-      </div>
-    );
+    return <StaffSkeleton />;
   }
 
   return (

@@ -1,5 +1,5 @@
-import { DashboardPageSkeleton } from '@/components/skeletons/app-skeletons';
+import { DashboardRouteSkeleton } from '@/components/dashboard/dashboard-route-skeleton';
 
 export default function Loading() {
-  return <DashboardPageSkeleton />;
+  return <DashboardRouteSkeleton />;
 }

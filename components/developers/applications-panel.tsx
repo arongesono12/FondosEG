@@ -12,7 +12,7 @@ import {
   Trash2,
 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { ApplicationsSkeleton } from '@/components/dashboard/module-skeletons';
 import { ApplicationIcon } from '@/components/developers/application-icon';
 import {
   ApplicationSettingsDialog,
@@ -167,12 +167,7 @@ export function ApplicationsPanel({ canIssueProduction }: ApplicationsPanelProps
   }
 
   if (loading) {
-    return (
-      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <Skeleton className="h-72 rounded-3xl" />
-        <Skeleton className="h-[28rem] rounded-3xl" />
-      </div>
-    );
+    return <ApplicationsSkeleton />;
   }
 
   const revealedEnv = revealed
