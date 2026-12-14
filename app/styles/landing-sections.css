@@ -219,6 +219,10 @@
 .lp-hero-card-front { position: relative; overflow: hidden; padding: 10px; border-radius: 28px; background: var(--lp-ink); box-shadow: 0 30px 60px rgb(15 23 42 / .22); }
 .lp-hero-card-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 20px; background: #020617; }
 .lp-hero-card-media img { object-fit: cover; object-position: center top; }
+.lp-hero-dashboard { width: min(980px, 100%); }
+.lp-hero-dashboard .lp-hero-card-media { aspect-ratio: 2908 / 1096; border-radius: clamp(6px, 1vw, 12px); }
+.lp-dashboard-dark, .dark .lp-dashboard-light { display: none; }
+.dark .lp-dashboard-dark { display: block; }
 .lp-hero-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 10px 8px 14px; text-align: left; }
 .lp-hero-card-foot p { color: var(--lp-on-ink); font-size: 15px; font-weight: 500; line-height: 1.35; }
 .lp-hero-card-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }

@@ -214,11 +214,21 @@ function HeroSection() {
       <p className="lp-hero-lead public-enter" style={enterDelay(80)}>
         FondosEG centraliza tus transferencias, saldos y movimientos para que puedas seguir tus operaciones desde un solo lugar.
       </p>
-      <div className="lp-hero-card public-enter public-enter--visual" style={enterDelay(160)}>
+      <div className="lp-hero-card lp-hero-dashboard public-enter public-enter--visual" style={enterDelay(160)}>
         <div className="lp-hero-card-back" aria-hidden="true" />
         <div className="lp-hero-card-front">
           <div className="lp-hero-card-media">
-            <Image src={marketingPortraits.hero} alt="" fill preload sizes="(max-width: 720px) 92vw, 640px" />
+            {(['light', 'dark'] as const).map((theme) => (
+              <Image
+                key={theme}
+                className={`lp-dashboard-${theme}`}
+                src={`/images/marketing/dashboard-${theme}.webp`}
+                alt="Panel de FondosEG con envíos en tránsito, volumen semanal, comisiones y saldo disponible"
+                fill
+                fetchPriority="high"
+                sizes="(max-width: 1040px) 94vw, 960px"
+              />
+            ))}
           </div>
           <div className="lp-hero-card-foot">
             <p>Tus operaciones,<br />en un solo lugar.</p>
