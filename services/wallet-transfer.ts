@@ -214,7 +214,7 @@ export async function lookupWalletRecipient(senderId: string, phone: string) {
     .limit(11);
   if (error) throw error;
   if (!data || data.length > 10) return null;
-  const matches = data.filter(user => normalizePhoneDigits(user.phone || '') === phone);
+  const matches = data.filter(user => normalizePhoneDigits(user.phone || '') === normalizePhoneDigits(phone));
   if (matches.length !== 1) return null;
   const [recipient] = matches;
   if (!recipient || recipient.id === senderId || !recipient.name?.trim() ||

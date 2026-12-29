@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     if (typeof body?.phone !== 'string' || !/^\+?\d{7,15}$/.test(body.phone)) {
       return NextResponse.json({ error: 'Escribe el teléfono completo.' }, { status: 400 });
     }
-    const recipient = await lookupWalletRecipient(profile.id, body.phone.replace(/^\+/, ''));
+    const recipient = await lookupWalletRecipient(profile.id, body.phone);
     return NextResponse.json({ recipient }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     return handleRouteError(error, 'POST /api/wallet-transfer/recipient');

@@ -179,6 +179,8 @@ export function getPhoneLookupCandidates(phone: string): string[] {
         compact,
         digits,
         digits ? `+${digits}` : '',
+        /^240\d{9}$/.test(digits) ? '+240 ' + digits.slice(3) : '',
+        /^240\d{9}$/.test(digits) ? '240 ' + digits.slice(3) : '',
         digits.startsWith('00') ? `+${digits.slice(2)}` : '',
       ].filter(Boolean)
     )
