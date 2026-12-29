@@ -33,7 +33,7 @@ export async function consumePublicEndpointRateLimit(
   limit: number,
   windowMinutes = 1
 ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
-  const salt = process.env.PUBLIC_RATE_LIMIT_SALT?.trim();
+  const salt = process.env.RATE_LIMIT_SALT?.trim() || process.env.PUBLIC_RATE_LIMIT_SALT?.trim();
   if (!salt && process.env.NODE_ENV === 'production') {
     throw new Error('PUBLIC_RATE_LIMIT_SALT is required in production');
   }
