@@ -1,5 +1,16 @@
 /* Authenticated application surfaces. Marketing, documentation and auth keep
    their own visual language; every rule here is dashboard-scoped. */
+/* Barra de scroll de la página oculta; el desplazamiento sigue activo. Lo lleva
+   `.dashboard-main`; `html` se incluye por si el documento llega a desbordar. */
+html:has(.dashboard-public-page),
+.dashboard-public-page .dashboard-main {
+  scrollbar-width: none;
+}
+html:has(.dashboard-public-page)::-webkit-scrollbar,
+.dashboard-public-page .dashboard-main::-webkit-scrollbar {
+  display: none;
+}
+
 .dashboard-public-page {
   /* Las familias viven en tokens.css; aquí solo se les da el rol de la pantalla. */
   --dashboard-font-heading: var(--font-fondoseg-primary);
