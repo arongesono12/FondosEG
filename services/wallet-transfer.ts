@@ -204,7 +204,28 @@ async function canReceiveWalletTransfer(
   return data?.status === 'active';
 }
 
+export async function lookupWalletRecipient(senderId: string, phone: string) {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('users')
+    .select('id,name,phone,is_active')
+    .eq('role', 'cliente')
+    .in('phone', getPhoneLookupCandidates(phone))
+    .limit(11);
+  if (error) throw error;
+  if (!data || data.length > 10) return null;
+  const matches = data.filter(user => normalizePhoneDigits(user.phone || '') === phone);
+  if (matches.length !== 1) return null;
+  const [recipient] = matches;
+  if (!recipient || recipient.id === senderId || !recipient.name?.trim() ||
+      !(await canReceiveWalletTransfer(admin, recipient))) return null;
+  const [first, ...rest] = recipient.name.trim().split(/\s+/);
+  const initial = rest.at(-1)?.[0];
+  return { id: recipient.id, name: initial ? first + ' ' + initial + '.' : first, phone };
+}
+
 export interface SettleWalletTransferInput {
+  expectedReceiverId?: string;
   receiverPhone: string;
   receiverName: string;
   amount: number;
@@ -306,6 +327,10 @@ export async function settleClientWalletTransfer(
 
   if (!receiver) {
     return { success: false, code: 'receiver_not_found', error: 'No existe ningún cliente registrado con ese número de teléfono' };
+  }
+
+  if (input.expectedReceiverId !== undefined && input.expectedReceiverId !== receiver.id) {
+    return { success: false, code: 'rejected', error: 'El destinatario ha cambiado. Vuelve a buscarlo antes de enviar.' };
   }
 
   if (receiver.id === senderId) {
@@ -510,7 +535,7 @@ export async function settleClientWalletTransfer(
 
 export async function createWalletTransfer(
   senderId: string,
-  data: CreateWalletTransferData,
+  data: CreateWalletTransferData & { expected_receiver_id?: string },
   requestEvidence?: { ipAddress?: string | null; userAgent?: string | null }
 ): Promise<{ success: boolean; transfer?: WalletTransfer; error?: string }> {
   if (
@@ -523,6 +548,7 @@ export async function createWalletTransfer(
   const result = await settleClientWalletTransfer(
     senderId,
     {
+      expectedReceiverId: data.expected_receiver_id,
       receiverPhone: data.receiver_phone,
       receiverName: data.receiver_name,
       amount: Number(data.amount),
