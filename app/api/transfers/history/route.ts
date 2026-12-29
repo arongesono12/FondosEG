@@ -36,6 +36,7 @@ type Cursor = { createdAt: string; id: string };
 type WalletTransferRow = {
   id: string;
   sender_id: string;
+  receiver_id: string;
   sender_name: string;
   sender_phone: string;
   receiver_name: string;
@@ -50,7 +51,7 @@ type WalletTransferRow = {
 };
 
 // Columnas explícitas: nunca `verification_code`.
-const WALLET_COLUMNS = 'id, sender_id, sender_name, sender_phone, receiver_name, receiver_phone, amount, currency, status, notes, created_at, confirmed_at, cancelled_at';
+const WALLET_COLUMNS = 'id, receiver_id, sender_id, sender_name, sender_phone, receiver_name, receiver_phone, amount, currency, status, notes, created_at, confirmed_at, cancelled_at';
 
 /** Elimina los caracteres con significado en la sintaxis de filtros de PostgREST. */
 function sanitizeSearch(value: string | null): string {
@@ -140,6 +141,7 @@ function mapWalletTransfer(t: WalletTransferRow): Transfer {
     transfer_code: `WT-${String(t.id).slice(0, 8)}`,
     transfer_type: 'client',
     sender_id: t.sender_id,
+    receiver_user_id: t.receiver_id,
     sender_name: t.sender_name,
     sender_phone: t.sender_phone,
     receiver_name: t.receiver_name,
@@ -221,10 +223,35 @@ export async function GET(request: NextRequest) {
     const page = items.slice(0, limit);
     const hasMore = items.length > limit;
 
+    let itemsWithContacts = page;
+    if (profile.role === 'cliente' && searchParams.get('contacts') === '1') {
+      // Solo cuentas vinculadas por ID a operaciones de la sesión.
+      const parties = page.map(t => {
+        if (t.sender_id === profile.id) return { id: t.receiver_user_id, name: t.receiver_name };
+        if (t.receiver_user_id === profile.id) return { id: t.sender_id, name: t.sender_name };
+        return null;
+      });
+      const ids = [...new Set(parties.map(p => p?.id).filter((id): id is string => !!id && id !== profile.id))];
+      if (ids.length) {
+        const { data } = await adminClient.from('users')
+          .select('id, avatar_url').in('id', ids);
+        const photos = new Map((data ?? []).map(u => [u.id, u.avatar_url]));
+        itemsWithContacts = page.map((item, i) => {
+          const party = parties[i];
+          if (!party?.id || party.id === profile.id) return item;
+          const url = photos.get(party.id);
+          return { ...item, contact: {
+            id: party.id, name: party.name,
+            avatar: typeof url === 'string' && url.startsWith('https://') ? url : null,
+          } };
+        });
+      }
+    }
+
     return NextResponse.json({
-      items: page,
+      items: itemsWithContacts,
       nextCursor: hasMore && page.length ? encodeCursor(page[page.length - 1]) : null,
-    });
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (err) {
     return handleRouteError(err, 'GET /api/transfers/history');
   }
