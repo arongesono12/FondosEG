@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { agentNotificationAccess, listAgentNotifications } from '@/lib/server/agent-notifications';
 import { requireProfile, requireRole } from '@/lib/server/authz';
 import { handleRouteError } from '@/lib/server/route-error';
 import { isAdminRole } from '@/lib/roles';
@@ -58,31 +59,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(data || []);
     }
 
-    // agent (gestor): notifications linked to transfers where agent_id = profile.id
-    const { data, error } = await adminClient
-      .from('notifications')
-      .select(
-        `
-        *,
-        transfer:transfers!notifications_transfer_id_fkey (
-          transfer_code,
-          sender_name,
-          receiver_name,
-          receiver_phone,
-          amount,
-          currency,
-          destination_city,
-          created_at,
-          agent_id
-        )
-      `
-      )
-      .eq('transfer.agent_id', profile.id)
-      .order('created_at', { ascending: false })
-      .limit(limit);
-
-    if (error) throw error;
-    return NextResponse.json(data || []);
+    return NextResponse.json(await listAgentNotifications(adminClient, profile.id, limit));
   } catch (err) {
     return handleRouteError(err, 'GET /api/me/notifications');
   }
@@ -111,16 +88,10 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    // gestor: ensure notification belongs to one of their transfers
-    const { data: n, error: nError } = await adminClient.from('notifications').select('id, transfer_id').eq('id', id).single();
-    if (nError || !n?.transfer_id) {
-      return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
-    }
-
-    const { data: t } = await adminClient.from('transfers').select('agent_id').eq('id', n.transfer_id).single();
-    if (!t || t.agent_id !== profile.id) {
-      return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
-    }
+    // gestor: sólo sus propios avisos
+    const access = await agentNotificationAccess(adminClient, profile.id, id);
+    if (access === 'missing') return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+    if (access === 'forbidden') return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
 
     const { error } = await adminClient.from('notifications').delete().eq('id', id);
     if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 });

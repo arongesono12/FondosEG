@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { unreadAgentNotificationIds } from '@/lib/server/agent-notifications';
 import { requireProfile, requireRole } from '@/lib/server/authz';
 import { handleRouteError } from '@/lib/server/route-error';
 import { isAdminRole } from '@/lib/roles';
@@ -42,14 +43,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    const { data: notifications, error: notifError } = await adminClient
-      .from('notifications')
-      .select('id, transfer:transfers!notifications_transfer_id_fkey(id, agent_id)')
-      .eq('transfer.agent_id', profile.id)
-      .eq('is_read', false);
-    if (notifError) throw notifError;
-
-    const ids = (notifications as unknown as { id: string }[] || []).map((n) => n.id);
+    const ids = await unreadAgentNotificationIds(adminClient, profile.id);
     if (ids.length === 0) return NextResponse.json({ success: true });
 
     const { error } = await adminClient

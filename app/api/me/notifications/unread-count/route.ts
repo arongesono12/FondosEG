@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { countUnreadAgentNotifications } from '@/lib/server/agent-notifications';
 import { requireProfile, requireRole } from '@/lib/server/authz';
 import { handleRouteError } from '@/lib/server/route-error';
 import { isAdminRole } from '@/lib/roles';
@@ -71,15 +72,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ count: total });
     }
 
-    // agent: filter by transfer relation to avoid large IN payloads
-    const { count, error } = await adminClient
-      .from('notifications')
-      .select('id, transfer:transfers!notifications_transfer_id_fkey(id, agent_id)', { count: 'exact', head: true })
-      .eq('transfer.agent_id', profile.id)
-      .eq('is_read', false);
-
-    if (error) throw error;
-    const total = count || 0;
+    const total = await countUnreadAgentNotifications(adminClient, profile.id);
     writeCache(cacheKey, total);
     return NextResponse.json({ count: total });
   } catch (err) {

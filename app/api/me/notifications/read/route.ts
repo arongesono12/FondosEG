@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { agentNotificationAccess } from '@/lib/server/agent-notifications';
 import { requireProfile } from '@/lib/server/authz';
 import { handleRouteError } from '@/lib/server/route-error';
+import { isAdminRole } from '@/lib/roles';
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,21 +26,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    if (profile.role === 'gestor') {
-      const { data: n } = await adminClient.from('notifications').select('transfer_id').eq('id', body.id).single();
-      if (!n?.transfer_id) return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
-
-      const { data: t } = await adminClient.from('transfers').select('agent_id').eq('id', n.transfer_id).single();
-      if (!t || t.agent_id !== profile.id) {
-        return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
-      }
-
-      const { error } = await adminClient
-        .from('notifications')
-        .update({ is_read: true, read_at: new Date().toISOString() })
-        .eq('id', body.id);
-      if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-      return NextResponse.json({ success: true });
+    // Sólo administración puede marcar avisos ajenos.
+    if (!isAdminRole(profile.role)) {
+      const access = await agentNotificationAccess(adminClient, profile.id, body.id);
+      if (access === 'missing') return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+      if (access === 'forbidden') return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
 
     const { error } = await adminClient
